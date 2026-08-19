@@ -1,0 +1,48 @@
+// AlwaysInstallElevated Installer Policy Enabled
+// sigma-id: 6ca55813-2912-49fa-a521-bd8432c7a23d
+// backend: panther  mapping: panther-sysmon
+
+AnalysisType: rule
+Description: 'Detects the AlwaysInstallElevated installer policy value being set to
+  1 under Software/Policies/Microsoft/Windows/Installer. When enabled in both HKLM
+  and HKCU, any user can run a crafted MSI as SYSTEM, a classic misconfiguration privilege-escalation
+  path.
+
+
+  Status: experimental
+
+
+  Author: ThreatClaw
+
+  False Positives: Very rare legitimate deployment tooling may enable this; enabling
+  it is discouraged and warrants review regardless.'
+Detection:
+- All:
+  - Condition: Equals
+    KeyPath: Channel
+    Value: Microsoft-Windows-Sysmon/Operational
+  - Condition: Equals
+    KeyPath: EventID
+    Value: 13
+  - Condition: EndsWith
+    KeyPath: TargetObject
+    Value: /Software/Policies/Microsoft/Windows/Installer/AlwaysInstallElevated
+  - Condition: Contains
+    KeyPath: Details
+    Value: '0x00000001'
+DisplayName: AlwaysInstallElevated Installer Policy Enabled
+Enabled: true
+LogTypes:
+- Windows.EventLogs
+Reference: https://attack.mitre.org/techniques/T1548/002/
+Reports:
+  MITRE ATT&CK:
+  - TA0004:T1548.002
+  - TA0005:T1548.002
+Severity: High
+Tags:
+- Sigma
+- privilege_escalation
+- defense_evasion
+- t1548.002
+

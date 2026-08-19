@@ -1,0 +1,74 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Triage playbook for YARA rule \"TC_HackTool_Impacket_OffensiveScript\". File-centric (hash, origin, execution, scope). Deterministic, no AI.",
+ "id": "playbook--f4bec9ff-1732-5c02-95b0-94db3be56b6a",
+ "labels": [
+  "threatclaw",
+  "yara",
+  "Malware"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "File triage: TC_HackTool_Impacket_OffensiveScript",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--f733c5c1-3925-5e6f-994a-983249789832": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--ef60ba86-6e0b-531a-a6d9-b628b2f6dd04": {
+   "name": "Start",
+   "on_completion": "workflow-step--102f8646-70ac-5138-b82d-3a7ec30e6d2c",
+   "type": "start"
+  },
+  "workflow-step--102f8646-70ac-5138-b82d-3a7ec30e6d2c": {
+   "description": "Impacket offensive tooling (secretsdump/wmiexec/psexec/ntlmrelayx…) — Python AD attack scripts and their PyInstaller builds\n\nType: **Malware**.\nRetrieve the file that matched: full path, SHA256 hash, size, creation date. The hash is the anchor for everything that follows.",
+   "name": "1. Confirm the detection",
+   "on_completion": "workflow-step--88be80d3-1899-5e69-8c4e-a1712a450a55",
+   "type": "workflow-step"
+  },
+  "workflow-step--2c074081-3ff5-5b53-8242-26bcea05edb4": {
+   "description": "  - Search for the hash/path in process_creation and image_load\n  - If executed: reconstruct the chain (child processes, network connections, registry keys, persistence)\n  - If never executed: the threat is likely contained to the file",
+   "name": "3. Was it executed?",
+   "on_completion": "workflow-step--6f6d9fec-45cd-5bb8-a15d-66c6c1d2b86a",
+   "type": "workflow-step"
+  },
+  "workflow-step--6f6d9fec-45cd-5bb8-a15d-66c6c1d2b86a": {
+   "description": "  - Search for the SAME hash across other hosts (the IOC feed and the hash are the pivots)\n  - Search for the same file name / family if the hash varies (polymorphic)\n  - A single host, or a campaign?",
+   "name": "4. Establish scope (fleet)",
+   "on_completion": "workflow-step--b3253a39-ca4a-5e67-a652-2ae4b064d12d",
+   "type": "workflow-step"
+  },
+  "workflow-step--88be80d3-1899-5e69-8c4e-a1712a450a55": {
+   "description": "  - Which process wrote the file? (correlate file_event / Sysmon 11)\n  - Provenance: download (browser/proxy), email attachment, USB drive, network share?\n  - Is the file signed? by whom? valid certificate?",
+   "name": "2. Trace the file's origin",
+   "on_completion": "workflow-step--2c074081-3ff5-5b53-8242-26bcea05edb4",
+   "type": "workflow-step"
+  },
+  "workflow-step--b3253a39-ca4a-5e67-a652-2ae4b064d12d": {
+   "description": "⚠️ No automatic action.\nContain the file; determine whether it ran before deciding on scope.\nFile containment (quarantine), forensic collection of the host if execution is confirmed, then eradication — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--f733c5c1-3925-5e6f-994a-983249789832",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--ef60ba86-6e0b-531a-a6d9-b628b2f6dd04",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1003.006",
+   "T1021.002",
+   "T1047",
+   "T1557.001"
+  ],
+  "cross_engine": {},
+  "malware_family": "",
+  "source_kind": "yara",
+  "source_rule_id": "TC_HackTool_Impacket_OffensiveScript",
+  "yara_class": "Malware",
+  "yara_tags": []
+ }
+}

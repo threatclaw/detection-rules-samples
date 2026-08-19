@@ -1,0 +1,107 @@
+// Windows Defender Disabled or Tamper Protection Turned Off
+// sigma-id: ec11eac6-eaaf-4762-831a-f8f6bb3cde8d
+// backend: panther  mapping: panther-sysmon
+
+AnalysisType: rule
+Description: 'Detects the outright disabling of Microsoft Defender rather than a mere
+
+  exclusion: Set-MpPreference toggles that switch off real-time, behaviour,
+
+  script or IOAV protection, MpCmdRun definition wipes, tamper-protection
+
+  registry edits, and sc/net stop of the WinDefend, WdNisSvc or Sense
+
+  services. On an SMB estate Defender is the primary control, so a kill of
+
+  the engine is almost always the last defence-evasion step before a payload
+
+  is dropped or ransomware detonates.
+
+
+
+  Status: experimental
+
+
+  Author: ThreatClaw
+
+  False Positives: Admin re-enabling protection ($false / 0) is already scoped out
+  by the filter; an operator temporarily disabling real-time protection during a noisy
+  software install is the main residual FP - correlate with the parent process and
+  the follow-up re-enable event.'
+Detection:
+- All:
+  - Condition: Equals
+    KeyPath: Channel
+    Value: Microsoft-Windows-Sysmon/Operational
+  - Condition: Equals
+    KeyPath: EventID
+    Value: 1
+  - Any:
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableRealtimeMonitoring
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableBehaviorMonitoring
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableIOAVProtection
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableScriptScanning
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableBlockAtFirstSeen
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableIntrusionPreventionSystem
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: DisableAntiSpyware
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: -RemoveDefinitions
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: TamperProtection
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: stop WinDefend
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: stop WdNisSvc
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: stop Sense
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: stop SecurityHealthService
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: delete WinDefend
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: config WinDefend
+  - Condition: DoesNotContain
+    KeyPath: CommandLine
+    Value: DisableRealtimeMonitoring $false
+  - Condition: DoesNotContain
+    KeyPath: CommandLine
+    Value: DisableRealtimeMonitoring 0
+  - Condition: DoesNotContain
+    KeyPath: CommandLine
+    Value: DisableBehaviorMonitoring $false
+DisplayName: Windows Defender Disabled or Tamper Protection Turned Off
+Enabled: true
+LogTypes:
+- Windows.EventLogs
+Reference: https://attack.mitre.org/techniques/T1562/001/
+Reports:
+  MITRE ATT&CK:
+  - TA0005:T1562.001
+Severity: High
+Tags:
+- Sigma
+- defense_evasion
+- t1562.001
+

@@ -1,0 +1,44 @@
+title: Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+id: cb6003df-72ec-4589-b290-172917330fa4
+status: experimental
+description: 'Detects the per-user Control Panel Desktop SCRNSAVE.EXE value being pointed at an executable
+
+  in a user-writable location or a script host. Windows launches the configured screensaver
+
+  under the logged-on user after the idle timeout, giving low-noise persistence; legitimate
+
+  screensavers are signed .scr binaries in System32.
+
+  '
+references:
+- https://attack.mitre.org/techniques/T1546/002/
+author: ThreatClaw
+date: 2026-07-02
+tags:
+- attack.persistence
+- attack.privilege_escalation
+- attack.t1546.002
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  sel_key:
+    TargetObject|endswith: /Control Panel/Desktop/SCRNSAVE.EXE
+  sel_payload:
+    Details|contains:
+    - /AppData/
+    - /ProgramData/
+    - /Temp/
+    - /Users/Public/
+    - /Users/
+    - /Downloads/
+    - powershell
+    - cmd.exe
+    - .bat
+    - .js
+    - .vbs
+  condition: sel_key and sel_payload
+falsepositives:
+- Third-party screensaver packages that install a .scr into a per-user path; allowlist the specific signed vendor file.
+level: high
+disposition: monitor

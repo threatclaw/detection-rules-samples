@@ -1,0 +1,74 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Remediation playbook for compliance control \"Les données doivent être stockées et traitées dans l'Union européenne\" (OPA/Rego). IaC-non-compliance-centric (frameworks, scope, HITL remediation). Deterministic, no AI.",
+ "id": "playbook--ab9d23d5-c912-5efc-ab22-6e8bd37ff9c9",
+ "labels": [
+  "threatclaw",
+  "policy",
+  "severity:medium",
+  "framework:ReCyF",
+  "platform:config",
+  "platform:iac"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Compliance: Les données doivent être stockées et traitées dans l'Union européenne",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--73e8d00c-6dc4-52ba-936c-4b73342b0cbc": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--7e7c8e0c-c1b4-52b3-ad0c-60265746d8d4": {
+   "name": "Start",
+   "on_completion": "workflow-step--af6f3a13-1200-5310-8845-c66891c62d1e",
+   "type": "start"
+  },
+  "workflow-step--55ef0d8b-faa9-5fba-a607-e76577c60886": {
+   "description": "Search for the same non-compliance across other resources of the same type in the IaC and the cloud estate: a misconfiguration is rarely isolated.",
+   "name": "3. Blast radius (scope)",
+   "on_completion": "workflow-step--dbcf060f-f2d9-5661-97e2-2e2095b7abb5",
+   "type": "workflow-step"
+  },
+  "workflow-step--66bb1f57-c42e-5cb8-b2ef-b29b30cef3f2": {
+   "description": "  - Required directly by: ReCyF\n",
+   "name": "2. Compliance frameworks impacted",
+   "on_completion": "workflow-step--55ef0d8b-faa9-5fba-a607-e76577c60886",
+   "type": "workflow-step"
+  },
+  "workflow-step--af6f3a13-1200-5310-8845-c66891c62d1e": {
+   "description": "Control: **Les données doivent être stockées et traitées dans l'Union européenne** (category: compliance).\nPlatform(s) / resource(s): config, iac. Severity: **medium**.\nVerify the infrastructure resource genuinely violates the control and that it is not a documented, accepted exception.",
+   "name": "1. Confirm the non-compliance",
+   "on_completion": "workflow-step--66bb1f57-c42e-5cb8-b2ef-b29b30cef3f2",
+   "type": "workflow-step"
+  },
+  "workflow-step--dbcf060f-f2d9-5661-97e2-2e2095b7abb5": {
+   "description": "⚠️ No automatic action. Fix the configuration at the source in the infrastructure code (Terraform / CloudFormation / Kubernetes manifest / ARM) per the control, then re-evaluate with the policy engine (OPA) after the fix. Human review required.",
+   "name": "4. IaC remediation (informational, HITL)",
+   "on_completion": "end--73e8d00c-6dc4-52ba-936c-4b73342b0cbc",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--7e7c8e0c-c1b4-52b3-ad0c-60265746d8d4",
+ "x_threatclaw": {
+  "attack_techniques": [],
+  "cross_engine": {},
+  "cwe": "",
+  "frameworks": [
+   "ReCyF"
+  ],
+  "frameworks_derived": [],
+  "platforms": [
+   "config",
+   "iac"
+  ],
+  "severity": "medium",
+  "source_kind": "policy",
+  "source_rule_id": "eu_data_residency",
+  "title": "Les données doivent être stockées et traitées dans l'Union européenne"
+ }
+}

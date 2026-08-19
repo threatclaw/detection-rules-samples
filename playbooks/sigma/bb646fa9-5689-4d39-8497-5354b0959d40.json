@@ -1,0 +1,68 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Azure and AWS CLI Cloud Environment Recon from Windows Endpoint\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--0dc87f68-1c5a-50f8-bbd5-9ab19f715cf3",
+ "labels": [
+  "threatclaw",
+  "Internal discovery",
+  "T1526",
+  "logsource:process_creation"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Azure and AWS CLI Cloud Environment Recon from Windows Endpoint",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--44ae9b9a-d7cd-5090-b132-05c0de0a0fdb": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--a36b462e-a062-51a9-989e-45a5255f2953": {
+   "name": "Start",
+   "on_completion": "workflow-step--0072d306-23d2-5db7-a5a9-9be815c64d4b",
+   "type": "start"
+  },
+  "workflow-step--0072d306-23d2-5db7-a5a9-9be815c64d4b": {
+   "description": "Detects the az or aws command-line tools enumerating cloud identities, roles and resources\nfrom a Windows endpoint (az account/ad user/role assignment list, aws sts get-caller-identity,\naws iam list-users/roles). Post-compromise Cloud Service Discovery (ATT&CK T1526) via a stolen\nworkstation's CLI session is an early step toward cloud pivot and privilege escalation.\n\nThe rule matched on logsource `process_creation`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **CommandLine** contains: `account list`, `ad user list`, `ad group list`, `role assignment list` …\n  - **Image** contains: `/az.cmd`, `/az.exe`, `/aws.exe`\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--91ee960c-532c-5e80-93a7-3ea4e333ec7e",
+   "type": "workflow-step"
+  },
+  "workflow-step--28252d4f-4398-59e5-8973-4ebef725aa1b": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://attack.mitre.org/techniques/T1526/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--44ae9b9a-d7cd-5090-b132-05c0de0a0fdb",
+   "type": "workflow-step"
+  },
+  "workflow-step--91ee960c-532c-5e80-93a7-3ea4e333ec7e": {
+   "description": "Investigation queries (read-only):\n  - Parent of the triggering process (full execution chain)\n  - Other processes spawned by the same parent within 10 minutes\n  - Is the binary signed? unusual path (%TEMP%, %APPDATA%, user directory)?",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--c3081b01-b686-5cd7-889d-1f5132ff4888",
+   "type": "workflow-step"
+  },
+  "workflow-step--c3081b01-b686-5cd7-889d-1f5132ff4888": {
+   "description": "Known benign causes for this rule:\n  - DevOps engineers inventorying cloud resources from a managed admin workstation; scope by user or host.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--28252d4f-4398-59e5-8973-4ebef725aa1b",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--a36b462e-a062-51a9-989e-45a5255f2953",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "discovery"
+  ],
+  "attack_techniques": [
+   "T1526"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 0,
+  "logsource": "process_creation",
+  "source_rule_id": "bb646fa9-5689-4d39-8497-5354b0959d40",
+  "source_rule_title": "Azure and AWS CLI Cloud Environment Recon from Windows Endpoint"
+ }
+}

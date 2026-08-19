@@ -1,0 +1,27 @@
+title: Network Monitor nmcap Traffic Capture
+id: fd7f2163-a0e6-4c6c-acb2-ffef78d8ccac
+status: experimental
+description: 'Detects Microsoft Network Monitor''s nmcap.exe launched to capture network traffic. A rare binary on endpoints; attackers use it for on-host packet capture / credential sniffing. Authored from public Microsoft documentation.
+
+  '
+references:
+- https://learn.microsoft.com/en-us/archive/blogs/msindiasupp/how-to-setup-and-collect-network-capture-using-network-monitor-tool
+- https://attack.mitre.org/techniques/T1040/
+author: ThreatClaw
+date: '2026-07-01'
+tags:
+- attack.credential_access
+- attack.discovery
+- attack.t1040
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: /nmcap.exe
+    CommandLine|contains: /capture
+  condition: selection
+falsepositives:
+- Legitimate network troubleshooting by IT staff; rare enough to review.
+level: medium
+disposition: monitor

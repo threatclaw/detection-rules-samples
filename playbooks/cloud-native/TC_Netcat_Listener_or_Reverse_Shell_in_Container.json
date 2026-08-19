@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Netcat Listener or Reverse Shell in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--4bf50326-1714-596a-9b85-9ec56adf03f4",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:medium",
+  "kind:runtime",
+  "T1059",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Netcat Listener or Reverse Shell in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--e40d997a-8aa8-5084-84cc-1e4c28bffd13": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--40d24d6d-1942-55a5-a6c7-96c16237707a": {
+   "name": "Start",
+   "on_completion": "workflow-step--e2afe0d2-e09c-5cc8-a476-7e4d01add20c",
+   "type": "start"
+  },
+  "workflow-step--7fd55ad9-3a6b-5864-b5a5-ad9b164bdb73": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--e40d997a-8aa8-5084-84cc-1e4c28bffd13",
+   "type": "workflow-step"
+  },
+  "workflow-step--9817e867-90ae-54a9-a2c8-3ad8d6b29eb8": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--9dd32404-6fe4-5b88-81d0-fd92a690586a",
+   "type": "workflow-step"
+  },
+  "workflow-step--9dd32404-6fe4-5b88-81d0-fd92a690586a": {
+   "description": "ATT&CK technique(s): T1059.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--b8157f23-d355-569f-8382-7408d615d292",
+   "type": "workflow-step"
+  },
+  "workflow-step--b8157f23-d355-569f-8382-7408d615d292": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--7fd55ad9-3a6b-5864-b5a5-ad9b164bdb73",
+   "type": "workflow-step"
+  },
+  "workflow-step--e2afe0d2-e09c-5cc8-a476-7e4d01add20c": {
+   "description": "Severity: **medium**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--9817e867-90ae-54a9-a2c8-3ad8d6b29eb8",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--40d24d6d-1942-55a5-a6c7-96c16237707a",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1059"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "medium",
+  "source_kind": "falco",
+  "source_rule_id": "TC Netcat Listener or Reverse Shell in Container"
+ }
+}

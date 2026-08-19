@@ -1,0 +1,6 @@
+// Pcalua/Forfiles Indirect Command Execution
+// sigma-id: 18b26423-08df-41b0-b8a8-c8b6bff86883
+// backend: sentinel  mapping: defender-xdr
+
+DeviceProcessEvents
+| where (FolderPath endswith "/pcalua.exe" or FolderPath endswith "/forfiles.exe") and (ProcessCommandLine contains " -a " or (ProcessCommandLine contains "/c" and ProcessCommandLine contains "cmd"))

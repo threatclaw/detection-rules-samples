@@ -1,0 +1,152 @@
+# Self-contained (own lists + macros). Validated on the real engine via falco --validate.
+# License: ThreatClaw maison rules. Tagged to MITRE ATT&CK Containers.
+
+- required_engine_version: 0.31.0
+
+- list: tc_container_admin_tools
+  items: [crictl, ctr, docker, kubectl, nerdctl, podman]
+
+- list: tc_container_escape_tools
+  items: [capsh, ctr, nsenter, runc, setns, unshare]
+
+- list: tc_kmod_tools
+  items: [insmod, modprobe, rmmod]
+
+- list: tc_miner_binaries
+  items: [bfgminer, ccminer, cgminer, cpuminer, ethminer, lolminer, minerd, nanominer, nbminer, phoenixminer, t-rex, teamredminer, xmr-stak, xmrig]
+
+- list: tc_netcat_binaries
+  items: [nc, ncat, netcat, socat]
+
+- list: tc_package_managers
+  items: [apk, apt, apt-get, dnf, dpkg, gem, npm, pip, pip3, rpm, yum]
+
+- list: tc_recon_tools
+  items: [arp, dig, ifconfig, ip, masscan, nmap, nslookup, route]
+
+- list: tc_sensitive_files
+  items: [/etc/shadow, /etc/sudoers, /root/.ssh/id_rsa, /run/secrets/kubernetes.io/serviceaccount/token, /var/run/secrets/kubernetes.io/serviceaccount/token]
+
+- list: tc_shell_binaries
+  items: [ash, bash, csh, dash, ksh, sh, tcsh, zsh]
+
+- macro: tc_in_container
+  condition: (container.id != host)
+
+- macro: tc_open_read
+  condition: (evt.type in (open, openat, openat2) and evt.is_open_read=true and fd.typechar='f')
+
+- macro: tc_spawned_process
+  condition: (evt.type in (execve, execveat))
+
+- rule: TC Cryptominer Executed in Container
+  desc: A known cryptomining binary was launched inside a container (T1496 Resource Hijacking).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_miner_binaries)
+  output: "Cryptominer launched in container (proc=%proc.name command=%proc.cmdline container=%container.name image=%container.image.repository)"
+  priority: CRITICAL
+  tags: [container, mitre_impact, T1496]
+
+- rule: TC Container Escape Tool Executed
+  desc: A namespace-manipulation / container-escape tool ran inside a container (T1611 Escape to Host).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_container_escape_tools)
+  output: "Container escape tool in container (proc=%proc.name command=%proc.cmdline container=%container.name image=%container.image.repository)"
+  priority: CRITICAL
+  tags: [container, mitre_privilege_escalation, T1611]
+
+- rule: TC Sensitive File Read in Container
+  desc: A credential/secret file was read inside a container (T1552 Unsecured Credentials).
+  condition: >
+    tc_open_read and tc_in_container and fd.name in (tc_sensitive_files)
+  output: "Sensitive file read in container (file=%fd.name proc=%proc.name container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_credential_access, T1552.001]
+
+- rule: TC Package Manager Run in Container
+  desc: A package manager executed inside a running container — image drift / supply-chain risk (T1195).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_package_managers)
+  output: "Package manager in running container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: NOTICE
+  tags: [container, mitre_execution, T1195]
+
+- rule: TC Interactive Shell Spawned in Container
+  desc: An interactive shell was spawned inside a container (T1059.004 Unix Shell).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_shell_binaries) and proc.tty != 0
+  output: "Interactive shell in container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: NOTICE
+  tags: [container, mitre_execution, T1059.004]
+
+- rule: TC Netcat Listener or Reverse Shell in Container
+  desc: netcat/socat launched inside a container — common reverse-shell / C2 tooling (T1059).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_netcat_binaries)
+  output: "Netcat/socat in container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_execution, T1059]
+
+- rule: TC Write below Container Root Binary Dirs
+  desc: A file was written under a system binary directory inside a container — runtime tampering (T1543).
+  condition: >
+    evt.type in (open, openat, openat2) and evt.is_open_write=true and tc_in_container and (fd.name startswith /bin/ or fd.name startswith /sbin/ or fd.name startswith /usr/bin/ or fd.name startswith /usr/sbin/)
+  output: "Write to system binary dir in container (file=%fd.name proc=%proc.name container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_persistence, T1543]
+
+- rule: TC Container Admin Command in Container
+  desc: A container/orchestration admin tool ran INSIDE a container — nested control / breakout attempt (T1609).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_container_admin_tools)
+  output: "Container admin command in container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_execution, T1609]
+
+- rule: TC Kernel Module Operation in Container
+  desc: A kernel module load/unload was attempted inside a container (T1547.006).
+  condition: >
+    tc_in_container and (evt.type in (init_module, finit_module, delete_module) or (tc_spawned_process and proc.name in (tc_kmod_tools)))
+  output: "Kernel module operation in container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: CRITICAL
+  tags: [container, mitre_persistence, T1547.006]
+
+- rule: TC Write to Persistence Path in Container
+  desc: A write hit a boot/persistence path inside a container (cron, systemd, ld.so.preload) (T1543).
+  condition: >
+    evt.type in (open, openat, openat2) and evt.is_open_write=true and tc_in_container and (fd.name startswith /etc/cron or fd.name=/etc/crontab or fd.name startswith /etc/systemd/ or fd.name=/etc/ld.so.preload or fd.name=/etc/rc.local)
+  output: "Write to persistence path in container (file=%fd.name proc=%proc.name container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_persistence, T1543]
+
+- rule: TC Setuid Bit Set via chmod in Container
+  desc: chmod set a setuid/setgid bit inside a container — privilege escalation setup (T1548.001).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name=chmod and (proc.cmdline contains "+s" or proc.cmdline contains "u+s" or proc.cmdline contains "4755" or proc.cmdline contains "2755")
+  output: "Setuid bit set in container (command=%proc.cmdline container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_privilege_escalation, T1548.001]
+
+- rule: TC Filesystem Mount in Container
+  desc: A mount syscall was issued inside a container — common host-escape primitive (T1611).
+  condition: >
+    evt.type=mount and tc_in_container
+  output: "Mount in container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: WARNING
+  tags: [container, mitre_privilege_escalation, T1611]
+
+- rule: TC Shell Startup File Modified in Container
+  desc: A shell startup file (.bashrc, .profile…) was written inside a container — persistence (T1546.004).
+  condition: >
+    evt.type in (open, openat, openat2) and evt.is_open_write=true and tc_in_container and (fd.name endswith /.bashrc or fd.name endswith /.bash_profile or fd.name endswith /.profile or fd.name=/etc/profile)
+  output: "Shell startup file modified in container (file=%fd.name proc=%proc.name container=%container.name)"
+  priority: NOTICE
+  tags: [container, mitre_persistence, T1546.004]
+
+- rule: TC Network Recon Tool in Container
+  desc: A network reconnaissance/scanning tool ran inside a container (T1046 Network Service Discovery).
+  condition: >
+    tc_spawned_process and tc_in_container and proc.name in (tc_recon_tools)
+  output: "Network recon tool in container (proc=%proc.name command=%proc.cmdline container=%container.name)"
+  priority: NOTICE
+  tags: [container, mitre_discovery, T1046]

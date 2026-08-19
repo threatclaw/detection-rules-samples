@@ -1,0 +1,5 @@
+// Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+// sigma-id: cb6003df-72ec-4589-b290-172917330fa4
+// backend: splunk  mapping: splunk-cim
+
+TargetObject="*/Control Panel/Desktop/SCRNSAVE.EXE" Details IN ("*/AppData/*", "*/ProgramData/*", "*/Temp/*", "*/Users/Public/*", "*/Users/*", "*/Downloads/*", "*powershell*", "*cmd.exe*", "*.bat*", "*.js*", "*.vbs*")

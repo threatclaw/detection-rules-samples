@@ -1,0 +1,6 @@
+// AlwaysInstallElevated Installer Policy Enabled
+// sigma-id: 6ca55813-2912-49fa-a521-bd8432c7a23d
+// backend: sentinel  mapping: defender-xdr
+
+DeviceRegistryEvents
+| where RegistryKey endswith "/Software/Policies/Microsoft/Windows/Installer/AlwaysInstallElevated" and RegistryValueData contains "0x00000001"

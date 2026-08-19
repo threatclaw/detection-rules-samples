@@ -1,0 +1,5 @@
+// Pcalua/Forfiles Indirect Command Execution
+// sigma-id: 18b26423-08df-41b0-b8a8-c8b6bff86883
+// backend: crowdstrike  mapping: crowdstrike-fdr
+
+event_platform=/^Win$/i event_simpleName=/^ProcessRollup2$/i or event_simpleName=/^SyntheticProcessRollup2$/i ImageFileName=/\/pcalua\.exe$/i or ImageFileName=/\/forfiles\.exe$/i CommandLine=/ -a /i or (CommandLine=/\/c/i CommandLine=/cmd/i)

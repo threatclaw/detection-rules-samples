@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Container Admin Command in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--492fc719-13e4-53e3-80e7-218a22c90a57",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:medium",
+  "kind:runtime",
+  "T1609",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Container Admin Command in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--5d149fa2-5781-5dd1-a3dc-e787bbf70e51": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--43e9acca-84f2-5305-8e60-1e06a321ae2d": {
+   "name": "Start",
+   "on_completion": "workflow-step--755d822e-8d3d-5b56-969d-ce8069887439",
+   "type": "start"
+  },
+  "workflow-step--55932ccb-67c0-5eac-9a3d-0e77145c9b27": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--5d149fa2-5781-5dd1-a3dc-e787bbf70e51",
+   "type": "workflow-step"
+  },
+  "workflow-step--755d822e-8d3d-5b56-969d-ce8069887439": {
+   "description": "Severity: **medium**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--e9dc47c1-77f3-543e-92f3-8b97db4d1641",
+   "type": "workflow-step"
+  },
+  "workflow-step--e9dc47c1-77f3-543e-92f3-8b97db4d1641": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--f0262d2c-2425-5cf0-8968-64e9369a593e",
+   "type": "workflow-step"
+  },
+  "workflow-step--eab83789-51e2-5c37-9f08-357126f2aa6f": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--55932ccb-67c0-5eac-9a3d-0e77145c9b27",
+   "type": "workflow-step"
+  },
+  "workflow-step--f0262d2c-2425-5cf0-8968-64e9369a593e": {
+   "description": "ATT&CK technique(s): T1609.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--eab83789-51e2-5c37-9f08-357126f2aa6f",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--43e9acca-84f2-5305-8e60-1e06a321ae2d",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1609"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "medium",
+  "source_kind": "falco",
+  "source_rule_id": "TC Container Admin Command in Container"
+ }
+}

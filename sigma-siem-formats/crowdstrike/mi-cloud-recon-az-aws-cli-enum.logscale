@@ -1,0 +1,5 @@
+// Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+// sigma-id: bb646fa9-5689-4d39-8497-5354b0959d40
+// backend: crowdstrike  mapping: crowdstrike-fdr
+
+event_platform=/^Win$/i event_simpleName=/^ProcessRollup2$/i or event_simpleName=/^SyntheticProcessRollup2$/i ImageFileName=/\/az\.cmd$/i or ImageFileName=/\/az\.exe$/i or ImageFileName=/\/aws\.exe$/i CommandLine=/account list/i or CommandLine=/ad user list/i or CommandLine=/ad group list/i or CommandLine=/role assignment list/i or CommandLine=/sts get-caller-identity/i or CommandLine=/iam list-users/i or CommandLine=/iam list-roles/i or CommandLine=/ec2 describe-instances/i

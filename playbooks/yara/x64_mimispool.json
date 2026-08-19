@@ -1,0 +1,72 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Triage playbook for YARA rule \"x64_mimispool\". File-centric (hash, origin, execution, scope). Deterministic, no AI.",
+ "id": "playbook--bf1e254a-119f-5ddc-af39-ca69c3a9c5ff",
+ "labels": [
+  "threatclaw",
+  "yara",
+  "Malware"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "File triage: x64_mimispool",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--0212536f-5c79-56ab-a04b-6fd4c3cb47b3": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--cdca883a-a166-540c-a0f8-b264c165cc5b": {
+   "name": "Start",
+   "on_completion": "workflow-step--1ee948b5-7957-5782-b0ef-8aa6a3a757d5",
+   "type": "start"
+  },
+  "workflow-step--11e2a79b-03f7-5210-acc9-165d68d394cc": {
+   "description": "  - Search for the SAME hash across other hosts (the IOC feed and the hash are the pivots)\n  - Search for the same file name / family if the hash varies (polymorphic)\n  - A single host, or a campaign?",
+   "name": "4. Establish scope (fleet)",
+   "on_completion": "workflow-step--f5a879aa-6c31-53fb-849f-f9f9cf37b5db",
+   "type": "workflow-step"
+  },
+  "workflow-step--13343a21-115e-551e-bfd4-4ab02d33f379": {
+   "description": "  - Which process wrote the file? (correlate file_event / Sysmon 11)\n  - Provenance: download (browser/proxy), email attachment, USB drive, network share?\n  - Is the file signed? by whom? valid certificate?",
+   "name": "2. Trace the file's origin",
+   "on_completion": "workflow-step--1f6d2560-5f9b-5afa-8db0-1cbb958d658f",
+   "type": "workflow-step"
+  },
+  "workflow-step--1ee948b5-7957-5782-b0ef-8aa6a3a757d5": {
+   "description": "mimikatz - file x64_mimispool.dll\n\nType: **Malware**.\nRetrieve the file that matched: full path, SHA256 hash, size, creation date. The hash is the anchor for everything that follows.",
+   "name": "1. Confirm the detection",
+   "on_completion": "workflow-step--13343a21-115e-551e-bfd4-4ab02d33f379",
+   "type": "workflow-step"
+  },
+  "workflow-step--1f6d2560-5f9b-5afa-8db0-1cbb958d658f": {
+   "description": "  - Search for the hash/path in process_creation and image_load\n  - If executed: reconstruct the chain (child processes, network connections, registry keys, persistence)\n  - If never executed: the threat is likely contained to the file",
+   "name": "3. Was it executed?",
+   "on_completion": "workflow-step--11e2a79b-03f7-5210-acc9-165d68d394cc",
+   "type": "workflow-step"
+  },
+  "workflow-step--f5a879aa-6c31-53fb-849f-f9f9cf37b5db": {
+   "description": "⚠️ No automatic action.\nContain the file; determine whether it ran before deciding on scope.\nFile containment (quarantine), forensic collection of the host if execution is confirmed, then eradication — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--0212536f-5c79-56ab-a04b-6fd4c3cb47b3",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--cdca883a-a166-540c-a0f8-b264c165cc5b",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1003.001",
+   "T1003.002"
+  ],
+  "cross_engine": {},
+  "malware_family": "",
+  "source_kind": "yara",
+  "source_rule_id": "x64_mimispool",
+  "yara_class": "Malware",
+  "yara_tags": []
+ }
+}

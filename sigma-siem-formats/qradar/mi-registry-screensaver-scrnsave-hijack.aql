@@ -1,0 +1,5 @@
+// Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+// sigma-id: cb6003df-72ec-4589-b290-172917330fa4
+// backend: qradar  mapping: payload
+
+SELECT * FROM events WHERE devicetype=12 AND (LOWER("Process Name") LIKE '%/control panel/desktop/scrnsave.exe' OR LOWER("Target Process Name") LIKE '%/control panel/desktop/scrnsave.exe' OR LOWER("Object Name") LIKE '%/control panel/desktop/scrnsave.exe') AND (LOWER(UTF8(payload)) LIKE '%/appdata/%' OR LOWER(UTF8(payload)) LIKE '%/programdata/%' OR LOWER(UTF8(payload)) LIKE '%/temp/%' OR LOWER(UTF8(payload)) LIKE '%/users/public/%' OR LOWER(UTF8(payload)) LIKE '%/users/%' OR LOWER(UTF8(payload)) LIKE '%/downloads/%' OR LOWER(UTF8(payload)) LIKE '%powershell%' OR LOWER(UTF8(payload)) LIKE '%cmd.exe%' OR LOWER(UTF8(payload)) LIKE '%.bat%' OR LOWER(UTF8(payload)) LIKE '%.js%' OR LOWER(UTF8(payload)) LIKE '%.vbs%')

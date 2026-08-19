@@ -1,0 +1,58 @@
+// Pcalua/Forfiles Indirect Command Execution
+// sigma-id: 18b26423-08df-41b0-b8a8-c8b6bff86883
+// backend: panther  mapping: panther-sysmon
+
+AnalysisType: rule
+Description: 'Detects indirect command execution via the Program Compatibility Assistant
+  (pcalua.exe -a) launching a program, or forfiles.exe using its /c switch to spawn
+  cmd. Both are LOLBins (T1202) used to break the parent-child chain and launch payloads
+  without a direct process lineage to the interpreter.
+
+
+  Status: experimental
+
+
+  Author: ThreatClaw
+
+  False Positives: Admin scripts using forfiles for date-based file cleanup that shell
+  out to cmd; scope by the target command in /c.'
+Detection:
+- All:
+  - Condition: Equals
+    KeyPath: Channel
+    Value: Microsoft-Windows-Sysmon/Operational
+  - Condition: Equals
+    KeyPath: EventID
+    Value: 1
+  - Any:
+    - Condition: EndsWith
+      KeyPath: Image
+      Value: /pcalua.exe
+    - Condition: EndsWith
+      KeyPath: Image
+      Value: /forfiles.exe
+  - Any:
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: ' -a '
+    - All:
+      - Condition: Contains
+        KeyPath: CommandLine
+        Value: /c
+      - Condition: Contains
+        KeyPath: CommandLine
+        Value: cmd
+DisplayName: Pcalua/Forfiles Indirect Command Execution
+Enabled: true
+LogTypes:
+- Windows.EventLogs
+Reference: https://attack.mitre.org/techniques/T1202/
+Reports:
+  MITRE ATT&CK:
+  - TA0005:T1202
+Severity: Medium
+Tags:
+- Sigma
+- defense-evasion
+- t1202
+

@@ -1,0 +1,5 @@
+// Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+// sigma-id: bb646fa9-5689-4d39-8497-5354b0959d40
+// backend: qradar  mapping: qradar-fields
+
+SELECT * FROM events WHERE devicetype=12 AND ((LOWER("Process Path") LIKE '%/az.cmd' OR LOWER("Process Path") LIKE '%/az.exe' OR LOWER("Process Path") LIKE '%/aws.exe') OR (LOWER("Process Name") LIKE '%/az.cmd' OR LOWER("Process Name") LIKE '%/az.exe' OR LOWER("Process Name") LIKE '%/aws.exe')) AND (LOWER(Command) LIKE '%account list%' OR LOWER(Command) LIKE '%ad user list%' OR LOWER(Command) LIKE '%ad group list%' OR LOWER(Command) LIKE '%role assignment list%' OR LOWER(Command) LIKE '%sts get-caller-identity%' OR LOWER(Command) LIKE '%iam list-users%' OR LOWER(Command) LIKE '%iam list-roles%' OR LOWER(Command) LIKE '%ec2 describe-instances%')

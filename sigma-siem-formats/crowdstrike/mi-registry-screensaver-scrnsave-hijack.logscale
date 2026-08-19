@@ -1,0 +1,5 @@
+// Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+// sigma-id: cb6003df-72ec-4589-b290-172917330fa4
+// backend: crowdstrike  mapping: crowdstrike-fdr
+
+TargetObject=/\/Control Panel\/Desktop\/SCRNSAVE\.EXE$/i Details=/\/AppData\//i or Details=/\/ProgramData\//i or Details=/\/Temp\//i or Details=/\/Users\/Public\//i or Details=/\/Users\//i or Details=/\/Downloads\//i or Details=/powershell/i or Details=/cmd\.exe/i or Details=/\.bat/i or Details=/\.js/i or Details=/\.vbs/i

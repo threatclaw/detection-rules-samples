@@ -1,0 +1,2 @@
+{"id": "eu_data_residency", "path": "eu_data_residency.rego", "title": "Les données doivent être stockées et traitées dans l'Union européenne", "severity": "medium", "platforms": ["config", "iac"], "category": "compliance", "frameworks": ["ReCyF"]}
+{"id": "mfa_privileged_accounts", "path": "mfa_privileged_accounts.rego", "title": "Authentification multifacteur obligatoire sur les comptes à privilèges", "severity": "medium", "platforms": ["config", "iac"], "category": "compliance", "frameworks": ["ReCyF"]}

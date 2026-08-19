@@ -1,0 +1,68 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Pcalua/Forfiles Indirect Command Execution\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--a33d267a-be38-5e38-84bb-1d524b633343",
+ "labels": [
+  "threatclaw",
+  "Defense evasion",
+  "T1202",
+  "logsource:process_creation"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Pcalua/Forfiles Indirect Command Execution",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--2d01d231-dd67-56e5-bb81-c19d935b2a31": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--6b5c689a-1521-5de6-94b0-cf42168378e7": {
+   "name": "Start",
+   "on_completion": "workflow-step--9ebc0b72-083e-5e15-b993-3c8425300ea9",
+   "type": "start"
+  },
+  "workflow-step--180b275e-ffec-5427-b172-054a2c1fba14": {
+   "description": "Known benign causes for this rule:\n  - Admin scripts using forfiles for date-based file cleanup that shell out to cmd; scope by the target command in /c.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--c354ddd0-3b66-53e9-8486-a20e59d59888",
+   "type": "workflow-step"
+  },
+  "workflow-step--9ebc0b72-083e-5e15-b993-3c8425300ea9": {
+   "description": "Detects indirect command execution via the Program Compatibility Assistant (pcalua.exe -a) launching a program, or forfiles.exe using its /c switch to spawn cmd. Both are LOLBins (T1202) used to break the parent-child chain and launch payloads without a direct process lineage to the interpreter.\n\nThe rule matched on logsource `process_creation`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **CommandLine** contains: ` -a `, `/c`, `cmd`\n  - **Image** contains: `/pcalua.exe`, `/forfiles.exe`\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--ff709a39-a523-5432-9cae-2ec989237367",
+   "type": "workflow-step"
+  },
+  "workflow-step--c354ddd0-3b66-53e9-8486-a20e59d59888": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://attack.mitre.org/techniques/T1202/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--2d01d231-dd67-56e5-bb81-c19d935b2a31",
+   "type": "workflow-step"
+  },
+  "workflow-step--ff709a39-a523-5432-9cae-2ec989237367": {
+   "description": "Investigation queries (read-only):\n  - Parent of the triggering process (full execution chain)\n  - Other processes spawned by the same parent within 10 minutes\n  - Is the binary signed? unusual path (%TEMP%, %APPDATA%, user directory)?",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--180b275e-ffec-5427-b172-054a2c1fba14",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--6b5c689a-1521-5de6-94b0-cf42168378e7",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "defense-evasion"
+  ],
+  "attack_techniques": [
+   "T1202"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 0,
+  "logsource": "process_creation",
+  "source_rule_id": "18b26423-08df-41b0-b8a8-c8b6bff86883",
+  "source_rule_title": "Pcalua/Forfiles Indirect Command Execution"
+ }
+}

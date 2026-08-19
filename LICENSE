@@ -1,0 +1,30 @@
+Detection Rule License (DRL) 1.1
+================================
+
+The detection rules in this repository are released under the
+**Detection Rule License (DRL) 1.1**.
+
+Canonical text: https://github.com/SigmaHQ/Detection-Rule-License
+
+In short, and without replacing the canonical text:
+
+  - You may use these rules, including in a commercial environment.
+  - You may modify and redistribute them, provided attribution to the original
+    author is preserved (the `author` field of each rule).
+  - You may not sell the rules, or a derivative of them, as a rule feed or
+    detection content product.
+
+Copyright (c) 2026 CYBERCONSULTING (ThreatClaw)
+
+--------------------------------------------------------------------------------
+
+Scope of this repository
+------------------------
+This repository contains SAMPLES. The maintained, continuously updated feeds are
+a commercial product and are NOT covered by this licence:
+https://threatclaw.io/en/feeds
+
+The ThreatClaw engine is separate and is licensed under AGPL v3:
+https://github.com/threatclaw/threatclaw
+
+Third-party attribution: see NOTICE.md

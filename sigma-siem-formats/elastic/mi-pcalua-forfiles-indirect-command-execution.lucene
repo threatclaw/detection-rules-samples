@@ -1,0 +1,5 @@
+// Pcalua/Forfiles Indirect Command Execution
+// sigma-id: 18b26423-08df-41b0-b8a8-c8b6bff86883
+// backend: elastic  mapping: ecs
+
+(process.executable:(*\/pcalua.exe OR *\/forfiles.exe)) AND (process.command_line:*\ \-a\ * OR (process.command_line:*\/c* AND process.command_line:*cmd*))

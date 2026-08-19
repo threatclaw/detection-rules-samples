@@ -1,0 +1,6 @@
+// Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+// sigma-id: bb646fa9-5689-4d39-8497-5354b0959d40
+// backend: sentinel  mapping: defender-xdr
+
+DeviceProcessEvents
+| where (FolderPath endswith "/az.cmd" or FolderPath endswith "/az.exe" or FolderPath endswith "/aws.exe") and (ProcessCommandLine contains "account list" or ProcessCommandLine contains "ad user list" or ProcessCommandLine contains "ad group list" or ProcessCommandLine contains "role assignment list" or ProcessCommandLine contains "sts get-caller-identity" or ProcessCommandLine contains "iam list-users" or ProcessCommandLine contains "iam list-roles" or ProcessCommandLine contains "ec2 describe-instances")

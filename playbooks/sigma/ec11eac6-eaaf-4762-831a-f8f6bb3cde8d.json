@@ -1,0 +1,68 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Windows Defender Disabled or Tamper Protection Turned Off\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--4ddb2023-c06d-555f-a230-421a3f490d30",
+ "labels": [
+  "threatclaw",
+  "Defense evasion",
+  "T1562.001",
+  "logsource:process_creation"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Windows Defender Disabled or Tamper Protection Turned Off",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--0cb0196c-37a8-5e35-809f-82a7e3b1c7a6": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--4fbb91e4-347e-563b-85c6-93fb6e8922e8": {
+   "name": "Start",
+   "on_completion": "workflow-step--c8b90cf3-0940-5149-82d4-cad5ddf11dc1",
+   "type": "start"
+  },
+  "workflow-step--2c5b7ae6-ecc1-522a-b725-717d8d631e7b": {
+   "description": "Investigation queries (read-only):\n  - Parent of the triggering process (full execution chain)\n  - Other processes spawned by the same parent within 10 minutes\n  - Is the binary signed? unusual path (%TEMP%, %APPDATA%, user directory)?",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--dbe654ca-4c18-5223-af1a-e9b004e41290",
+   "type": "workflow-step"
+  },
+  "workflow-step--55abcdcc-5ad6-525d-85b0-0b3d8ca82799": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://attack.mitre.org/techniques/T1562/001/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--0cb0196c-37a8-5e35-809f-82a7e3b1c7a6",
+   "type": "workflow-step"
+  },
+  "workflow-step--c8b90cf3-0940-5149-82d4-cad5ddf11dc1": {
+   "description": "Detects the outright disabling of Microsoft Defender rather than a mere\nexclusion: Set-MpPreference toggles that switch off real-time, behaviour,\nscript or IOAV protection, MpCmdRun definition wipes, tamper-protection\nregistry edits, and sc/net stop of the WinDefend, WdNisSvc or Sense\nservices. On an SMB estate Defender is the primary control, so a kill of\nthe engine is almost always the last defence-evasion step before a payload\nis dropped or ransomware detonates.\n\nThe rule matched on logsource `process_creation`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **CommandLine** contains: `DisableRealtimeMonitoring`, `DisableBehaviorMonitoring`, `DisableIOAVProtection`, `DisableScriptScanning` …\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--2c5b7ae6-ecc1-522a-b725-717d8d631e7b",
+   "type": "workflow-step"
+  },
+  "workflow-step--dbe654ca-4c18-5223-af1a-e9b004e41290": {
+   "description": "Known benign causes for this rule:\n  - Admin re-enabling protection ($false / 0) is already scoped out by the filter; an operator temporarily disabling real-time protection during a noisy software install is the main residual FP - correlate with the parent process and the follow-up re-enable event.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--55abcdcc-5ad6-525d-85b0-0b3d8ca82799",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--4fbb91e4-347e-563b-85c6-93fb6e8922e8",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "defense-evasion"
+  ],
+  "attack_techniques": [
+   "T1562.001"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 0,
+  "logsource": "process_creation",
+  "source_rule_id": "ec11eac6-eaaf-4762-831a-f8f6bb3cde8d",
+  "source_rule_title": "Windows Defender Disabled or Tamper Protection Turned Off"
+ }
+}

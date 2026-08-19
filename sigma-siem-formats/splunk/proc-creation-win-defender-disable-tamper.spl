@@ -1,0 +1,5 @@
+// Windows Defender Disabled or Tamper Protection Turned Off
+// sigma-id: ec11eac6-eaaf-4762-831a-f8f6bb3cde8d
+// backend: splunk  mapping: splunk-cim
+
+CommandLine IN ("*DisableRealtimeMonitoring*", "*DisableBehaviorMonitoring*", "*DisableIOAVProtection*", "*DisableScriptScanning*", "*DisableBlockAtFirstSeen*", "*DisableIntrusionPreventionSystem*", "*DisableAntiSpyware*", "*-RemoveDefinitions*", "*TamperProtection*", "*stop WinDefend*", "*stop WdNisSvc*", "*stop Sense*", "*stop SecurityHealthService*", "*delete WinDefend*", "*config WinDefend*") NOT (CommandLine IN ("*DisableRealtimeMonitoring $false*", "*DisableRealtimeMonitoring 0*", "*DisableBehaviorMonitoring $false*"))

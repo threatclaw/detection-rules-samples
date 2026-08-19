@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Setuid Bit Set via chmod in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--dbbfe250-2151-5a54-a4e0-791b403a1cad",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:medium",
+  "kind:runtime",
+  "T1548.001",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Setuid Bit Set via chmod in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--e7518f91-1365-5651-96eb-be3fc866c453": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--459377fd-b721-5f80-a01c-88e0f2902ef8": {
+   "name": "Start",
+   "on_completion": "workflow-step--e3d07a77-357f-5531-8410-115b07b28067",
+   "type": "start"
+  },
+  "workflow-step--0e957218-1336-5660-8934-81ccb3aa06c8": {
+   "description": "ATT&CK technique(s): T1548.001.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--a18e0868-0bb0-514b-8b0e-f5591011058b",
+   "type": "workflow-step"
+  },
+  "workflow-step--965c0250-83c3-5d15-8644-12b6032c329c": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--0e957218-1336-5660-8934-81ccb3aa06c8",
+   "type": "workflow-step"
+  },
+  "workflow-step--a18e0868-0bb0-514b-8b0e-f5591011058b": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--b2871ed3-6568-5c12-b15f-d60832a7109a",
+   "type": "workflow-step"
+  },
+  "workflow-step--b2871ed3-6568-5c12-b15f-d60832a7109a": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--e7518f91-1365-5651-96eb-be3fc866c453",
+   "type": "workflow-step"
+  },
+  "workflow-step--e3d07a77-357f-5531-8410-115b07b28067": {
+   "description": "Severity: **medium**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--965c0250-83c3-5d15-8644-12b6032c329c",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--459377fd-b721-5f80-a01c-88e0f2902ef8",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1548.001"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "medium",
+  "source_kind": "falco",
+  "source_rule_id": "TC Setuid Bit Set via chmod in Container"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Triage playbook for YARA rule \"TC_HackTool_Chisel_Go\". File-centric (hash, origin, execution, scope). Deterministic, no AI.",
+ "id": "playbook--e14c3ad5-7be6-5a36-9ce4-31fafd1425b9",
+ "labels": [
+  "threatclaw",
+  "yara",
+  "Malware"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "File triage: TC_HackTool_Chisel_Go",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--b640aead-7036-5af8-b613-dc7bf8336b0b": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--b93330e1-b215-56a4-a0b1-780168f83063": {
+   "name": "Start",
+   "on_completion": "workflow-step--a6a84f6b-a61c-5292-8550-4d11d4817ef7",
+   "type": "start"
+  },
+  "workflow-step--79e262f5-8cd1-5186-8340-1d46af7bec34": {
+   "description": "  - Search for the SAME hash across other hosts (the IOC feed and the hash are the pivots)\n  - Search for the same file name / family if the hash varies (polymorphic)\n  - A single host, or a campaign?",
+   "name": "4. Establish scope (fleet)",
+   "on_completion": "workflow-step--aa006123-eed7-53a9-ab82-100c5da43bba",
+   "type": "workflow-step"
+  },
+  "workflow-step--a6a84f6b-a61c-5292-8550-4d11d4817ef7": {
+   "description": "Chisel TCP/UDP tunnel over HTTP/WebSocket (jpillora) — offensive pivot/tunnel tool\n\nType: **Malware**.\nRetrieve the file that matched: full path, SHA256 hash, size, creation date. The hash is the anchor for everything that follows.",
+   "name": "1. Confirm the detection",
+   "on_completion": "workflow-step--b3cc0ef8-4760-5a02-b0f2-0398ce6ac728",
+   "type": "workflow-step"
+  },
+  "workflow-step--aa006123-eed7-53a9-ab82-100c5da43bba": {
+   "description": "⚠️ No automatic action.\nContain the file; determine whether it ran before deciding on scope.\nFile containment (quarantine), forensic collection of the host if execution is confirmed, then eradication — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--b640aead-7036-5af8-b613-dc7bf8336b0b",
+   "type": "workflow-step"
+  },
+  "workflow-step--b3cc0ef8-4760-5a02-b0f2-0398ce6ac728": {
+   "description": "  - Which process wrote the file? (correlate file_event / Sysmon 11)\n  - Provenance: download (browser/proxy), email attachment, USB drive, network share?\n  - Is the file signed? by whom? valid certificate?",
+   "name": "2. Trace the file's origin",
+   "on_completion": "workflow-step--d9a360f2-6eca-57d4-bd11-1de7ba1e066c",
+   "type": "workflow-step"
+  },
+  "workflow-step--d9a360f2-6eca-57d4-bd11-1de7ba1e066c": {
+   "description": "  - Search for the hash/path in process_creation and image_load\n  - If executed: reconstruct the chain (child processes, network connections, registry keys, persistence)\n  - If never executed: the threat is likely contained to the file",
+   "name": "3. Was it executed?",
+   "on_completion": "workflow-step--79e262f5-8cd1-5186-8340-1d46af7bec34",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--b93330e1-b215-56a4-a0b1-780168f83063",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1090",
+   "T1572"
+  ],
+  "cross_engine": {},
+  "malware_family": "",
+  "source_kind": "yara",
+  "source_rule_id": "TC_HackTool_Chisel_Go",
+  "yara_class": "Malware",
+  "yara_tags": []
+ }
+}

@@ -1,0 +1,5 @@
+// Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+// sigma-id: bb646fa9-5689-4d39-8497-5354b0959d40
+// backend: splunk  mapping: splunk-cim
+
+Image IN ("*/az.cmd", "*/az.exe", "*/aws.exe") CommandLine IN ("*account list*", "*ad user list*", "*ad group list*", "*role assignment list*", "*sts get-caller-identity*", "*iam list-users*", "*iam list-roles*", "*ec2 describe-instances*")

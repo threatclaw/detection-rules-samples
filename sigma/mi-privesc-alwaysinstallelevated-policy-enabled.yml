@@ -1,0 +1,25 @@
+title: AlwaysInstallElevated Installer Policy Enabled
+id: 6ca55813-2912-49fa-a521-bd8432c7a23d
+status: experimental
+description: Detects the AlwaysInstallElevated installer policy value being set to 1 under Software/Policies/Microsoft/Windows/Installer. When enabled in both HKLM and HKCU, any user can run a crafted MSI as SYSTEM, a classic misconfiguration privilege-escalation path.
+references:
+- https://attack.mitre.org/techniques/T1548/002/
+author: ThreatClaw
+date: 2026-07-02
+tags:
+- attack.privilege_escalation
+- attack.defense_evasion
+- attack.t1548.002
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_key:
+    TargetObject|endswith: /Software/Policies/Microsoft/Windows/Installer/AlwaysInstallElevated
+  selection_val:
+    Details|contains: '0x00000001'
+  condition: all of selection_*
+falsepositives:
+- Very rare legitimate deployment tooling may enable this; enabling it is discouraged and warrants review regardless.
+level: high
+disposition: monitor

@@ -1,0 +1,51 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Lightweight playbook for Velociraptor artifact \"ThreatClaw.Yara.TC_MalDriver_prokiller64_10f36793\": deploy the collection, triage the matches, corroborate cross-engine. Deterministic, no AI.",
+ "id": "playbook--ecb57324-b89f-5b55-83bf-d16d2ae6f528",
+ "labels": [
+  "threatclaw",
+  "velociraptor",
+  "T1068"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "DFIR collection: ThreatClaw.Yara.TC_MalDriver_prokiller64_10f36793",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--32ee0456-3df2-5294-9218-a6b7646821a0": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--c6a7b3d6-3504-5e5e-b343-7dc611b7e8bf": {
+   "name": "Start",
+   "on_completion": "workflow-step--60beb220-dd92-5af2-b5f6-17021f41052e",
+   "type": "start"
+  },
+  "workflow-step--60beb220-dd92-5af2-b5f6-17021f41052e": {
+   "description": "Velociraptor artifact \"ThreatClaw.Yara.TC_MalDriver_prokiller64_10f36793\" (CLIENT type): it walks the host's file system and scans it with an embedded YARA rule. Run it on the affected host(s) — this is the DFIR collection step, self-contained (no external rule to deploy).",
+   "name": "1. Deploy the collection artifact",
+   "on_completion": "workflow-step--f293f5b4-977d-51ed-a543-ef77d079a4bb",
+   "type": "workflow-step"
+  },
+  "workflow-step--f293f5b4-977d-51ed-a543-ef77d079a4bb": {
+   "description": "For each file surfaced by the artifact:\n  - SHA256 hash, full path, creation date\n  - Process that wrote it; was it executed afterwards?\n  - Pivot to the EDR and the host's process logs",
+   "name": "2. Triage the matches",
+   "on_completion": "end--32ee0456-3df2-5294-9218-a6b7646821a0",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--c6a7b3d6-3504-5e5e-b343-7dc611b7e8bf",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1068"
+  ],
+  "cross_engine": {},
+  "source_kind": "velociraptor",
+  "source_rule_id": "ThreatClaw.Yara.TC_MalDriver_prokiller64_10f36793",
+  "tier": ""
+ }
+}

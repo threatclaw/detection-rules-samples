@@ -1,0 +1,5 @@
+// Windows Defender Disabled or Tamper Protection Turned Off
+// sigma-id: ec11eac6-eaaf-4762-831a-f8f6bb3cde8d
+// backend: qradar  mapping: qradar-fields
+
+SELECT * FROM events WHERE devicetype=12 AND (LOWER(Command) LIKE '%disablerealtimemonitoring%' OR LOWER(Command) LIKE '%disablebehaviormonitoring%' OR LOWER(Command) LIKE '%disableioavprotection%' OR LOWER(Command) LIKE '%disablescriptscanning%' OR LOWER(Command) LIKE '%disableblockatfirstseen%' OR LOWER(Command) LIKE '%disableintrusionpreventionsystem%' OR LOWER(Command) LIKE '%disableantispyware%' OR LOWER(Command) LIKE '%-removedefinitions%' OR LOWER(Command) LIKE '%tamperprotection%' OR LOWER(Command) LIKE '%stop windefend%' OR LOWER(Command) LIKE '%stop wdnissvc%' OR LOWER(Command) LIKE '%stop sense%' OR LOWER(Command) LIKE '%stop securityhealthservice%' OR LOWER(Command) LIKE '%delete windefend%' OR LOWER(Command) LIKE '%config windefend%') AND (NOT((LOWER(Command) LIKE '%disablerealtimemonitoring $false%' OR LOWER(Command) LIKE '%disablerealtimemonitoring 0%' OR LOWER(Command) LIKE '%disablebehaviormonitoring $false%')))

@@ -1,0 +1,33 @@
+rules:
+  - id: tc-py-django-cmdi
+    languages: [python]
+    severity: ERROR
+    mode: taint
+    message: >-
+      User input from django flows into an OS command — command injection. Avoid shell=True; pass an argument list.
+    metadata:
+      cwe: "CWE-78"
+      owasp: "A03:2021 Injection"
+      confidence: HIGH
+      category: security
+      references:
+        - https://cwe.mitre.org/data/definitions/78.html
+      license: "Proprietary — (c) CyberConsulting.fr — EULA"
+    pattern-sources:
+      - pattern: $R.GET.get(...)
+      - pattern: $R.POST.get(...)
+    pattern-sanitizers:
+      - pattern: shlex.quote(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: os.system($Q)
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern: os.popen($Q)
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern: subprocess.call($Q, shell=True)
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern: subprocess.Popen($Q, shell=True)
+          - focus-metavariable: $Q

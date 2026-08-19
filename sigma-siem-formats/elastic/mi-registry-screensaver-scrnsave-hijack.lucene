@@ -1,0 +1,5 @@
+// Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+// sigma-id: cb6003df-72ec-4589-b290-172917330fa4
+// backend: elastic  mapping: ecs
+
+registry.path:*\/Control\ Panel\/Desktop\/SCRNSAVE.EXE AND (winlog.event_data.Details:(*\/AppData\/* OR *\/ProgramData\/* OR *\/Temp\/* OR *\/Users\/Public\/* OR *\/Users\/* OR *\/Downloads\/* OR *powershell* OR *cmd.exe* OR *.bat* OR *.js* OR *.vbs*))

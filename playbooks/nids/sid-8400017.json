@@ -1,0 +1,75 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for NIDS Suricata rule sid 8400017 \"ThreatClaw - domaine imitant amazon (requete DNS)\". Network-centric (flow, endpoints, reputation, scope). Deterministic, no AI.",
+ "id": "playbook--f1e23713-987d-5af1-85a1-88410c7393e8",
+ "labels": [
+  "threatclaw",
+  "nids",
+  "sid:8400017",
+  "classtype:social-engineering"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Network investigation: ThreatClaw - domaine imitant amazon (requete DNS)",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--1e8a985f-7d12-5253-85d4-bd3955c9b887": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--df8897fe-77b9-5c6a-bf32-80fe16fe60d2": {
+   "name": "Start",
+   "on_completion": "workflow-step--6cdac241-914d-5b46-8f1b-e83e48b238d6",
+   "type": "start"
+  },
+  "workflow-step--140d3310-eb4c-5da9-a80f-b452165d1086": {
+   "description": "⚠️ No automatic action. Blocking the flow at the firewall / network-quarantining the host, to be decided by a human once the threat is confirmed.",
+   "name": "6. Response (informational, HITL)",
+   "on_completion": "end--1e8a985f-7d12-5253-85d4-bd3955c9b887",
+   "type": "workflow-step"
+  },
+  "workflow-step--194b3509-fd59-5a42-9744-06cca09ea182": {
+   "description": "  - Reputation of the remote IP/domain (IOC feed, VirusTotal, WHOIS)\n  - Recently registered domain (NRD)?",
+   "name": "3. Reputation of the external endpoint",
+   "on_completion": "workflow-step--369ca645-4c95-5770-aab4-3fd1e8aad35d",
+   "type": "workflow-step"
+  },
+  "workflow-step--369ca645-4c95-5770-aab4-3fd1e8aad35d": {
+   "description": "  - Extract the full pcap of the session (both directions)\n  - Correlate with host telemetry on both endpoints (process, connection, user) to find what generated the traffic",
+   "name": "4. Capture and pivot on the flow",
+   "on_completion": "workflow-step--f66e35c8-32b7-58be-8f2e-5d9094789cb7",
+   "type": "workflow-step"
+  },
+  "workflow-step--6cdac241-914d-5b46-8f1b-e83e48b238d6": {
+   "description": "Signature: **ThreatClaw - domaine imitant amazon (requete DNS)**\nClass: social-engineering.\nRe-read the matched content and the triggering packet; confirm the traffic genuinely matches the signature and not a legitimate use.",
+   "name": "1. Confirm the network alert",
+   "on_completion": "workflow-step--b1e89097-bfa6-59ec-afea-74d3ba308aaf",
+   "type": "workflow-step"
+  },
+  "workflow-step--b1e89097-bfa6-59ec-afea-74d3ba308aaf": {
+   "description": "  - Source IP and destination IP of the session\n  - Internal (HOME_NET) vs external: which one initiates the connection?\n  - Resolve the names and map the affected internal asset",
+   "name": "2. Identify both endpoints",
+   "on_completion": "workflow-step--194b3509-fd59-5a42-9744-06cca09ea182",
+   "type": "workflow-step"
+  },
+  "workflow-step--f66e35c8-32b7-58be-8f2e-5d9094789cb7": {
+   "description": "  - Other hosts triggering the same sid (8400017)\n  - Other hosts contacting the same destination",
+   "name": "5. Fleet scope",
+   "on_completion": "workflow-step--140d3310-eb4c-5da9-a80f-b452165d1086",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--df8897fe-77b9-5c6a-bf32-80fe16fe60d2",
+ "x_threatclaw": {
+  "attack_techniques": [],
+  "classtype": "social-engineering",
+  "cross_engine": {},
+  "nids_sid": "8400017",
+  "source_kind": "nids",
+  "source_rule_id": "sid:8400017"
+ }
+}

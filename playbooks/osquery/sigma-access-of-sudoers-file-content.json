@@ -1,0 +1,60 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Lightweight playbook for osquery query \"Access of sudoers file content\": run the collection, triage the results, corroborate cross-engine. Deterministic, no AI.",
+ "id": "playbook--d014722a-f5fd-5609-bc4a-0521ebbfea69",
+ "labels": [
+  "threatclaw",
+  "osquery",
+  "platform:linux",
+  "T1592",
+  "T1592.004"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "osquery triage: Access of sudoers file content",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--5dc512a6-1949-562c-9e44-2882299c8ea5": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--ba6f70ed-1d95-5a3f-81ea-cb2f9b6d71bc": {
+   "name": "Start",
+   "on_completion": "workflow-step--11d34239-08bf-548d-acc3-07e031e60f62",
+   "type": "start"
+  },
+  "workflow-step--11d34239-08bf-548d-acc3-07e031e60f62": {
+   "description": "Detects the execution of a text-based file access or inspection utilities to read the content of /etc/sudoers in order to potentially list all users that have sudo rights.\n\nosquery query (read-only) — platform(s): linux, tables: process_events. This query IS the collection step:\n\n    SELECT * FROM process_events WHERE (path LIKE '%/cat' ESCAPE '\\' OR path LIKE '%/ed' ESCAPE '\\' OR path LIKE '%/egrep' ESCAPE '\\' OR path LIKE '%/emacs' ESCAPE '\\' OR path LIKE '%/fgrep' ESCAPE '\\' OR path LIKE '%/grep' ESCAPE '\\' OR path LIKE '%/head' ESCAPE '\\' OR path LIKE '%/less' ESCAPE '\\' OR path LIKE '%/more' ESCAPE '\\' OR path LIKE '%/nano' ESCAPE '\\' OR path LIKE '%/tail' ESCAPE '\\') AND cmdline LIKE '% /etc/sudoers%' ESCAPE '\\';",
+   "name": "1. Run the investigation query",
+   "on_completion": "workflow-step--4fe64513-1b72-572b-97b0-67d73794d22b",
+   "type": "workflow-step"
+  },
+  "workflow-step--4fe64513-1b72-572b-97b0-67d73794d22b": {
+   "description": "For each returned row:\n  - Identify the host, the process/account and the timestamp\n  - Determine whether the behavior is legitimate (baseline) or suspicious\n  - ATT&CK context (tactic): Reconnaissance",
+   "name": "2. Triage the results",
+   "on_completion": "end--5dc512a6-1949-562c-9e44-2882299c8ea5",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--ba6f70ed-1d95-5a3f-81ea-cb2f9b6d71bc",
+ "x_threatclaw": {
+  "attack_tactics": [],
+  "attack_techniques": [
+   "T1592",
+   "T1592.004"
+  ],
+  "cross_engine": {},
+  "platforms": [
+   "linux"
+  ],
+  "source_kind": "osquery",
+  "source_rule_id": "sigma-access-of-sudoers-file-content",
+  "tables": [
+   "process_events"
+  ]
+ }
+}

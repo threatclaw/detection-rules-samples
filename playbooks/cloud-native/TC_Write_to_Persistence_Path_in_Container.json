@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Write to Persistence Path in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--0c420c23-1007-59c0-a511-c09ab74e2c8d",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:medium",
+  "kind:runtime",
+  "T1543",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Write to Persistence Path in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--d04c0578-39ed-5867-969f-91fe45b057b5": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--80450c84-da4d-5046-9ac9-b695497eb717": {
+   "name": "Start",
+   "on_completion": "workflow-step--d8c003b9-c30a-58ed-8ae4-26a4cfb113e5",
+   "type": "start"
+  },
+  "workflow-step--2fb66694-991d-5f6c-a6db-dcd280a4d371": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--711f2598-f9e9-52da-bf1b-3bfb741d1c9e",
+   "type": "workflow-step"
+  },
+  "workflow-step--4860d597-62d1-5b53-832b-cd3bc8508979": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--ec6320cf-72b9-5a39-a8b4-a79e73491d0d",
+   "type": "workflow-step"
+  },
+  "workflow-step--711f2598-f9e9-52da-bf1b-3bfb741d1c9e": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--d04c0578-39ed-5867-969f-91fe45b057b5",
+   "type": "workflow-step"
+  },
+  "workflow-step--d8c003b9-c30a-58ed-8ae4-26a4cfb113e5": {
+   "description": "Severity: **medium**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--4860d597-62d1-5b53-832b-cd3bc8508979",
+   "type": "workflow-step"
+  },
+  "workflow-step--ec6320cf-72b9-5a39-a8b4-a79e73491d0d": {
+   "description": "ATT&CK technique(s): T1543.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--2fb66694-991d-5f6c-a6db-dcd280a4d371",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--80450c84-da4d-5046-9ac9-b695497eb717",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1543"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "medium",
+  "source_kind": "falco",
+  "source_rule_id": "TC Write to Persistence Path in Container"
+ }
+}

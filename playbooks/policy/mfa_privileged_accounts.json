@@ -1,0 +1,74 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Remediation playbook for compliance control \"Authentification multifacteur obligatoire sur les comptes à privilèges\" (OPA/Rego). IaC-non-compliance-centric (frameworks, scope, HITL remediation). Deterministic, no AI.",
+ "id": "playbook--9b259cfc-fd2e-55fa-8489-c0225886824c",
+ "labels": [
+  "threatclaw",
+  "policy",
+  "severity:medium",
+  "framework:ReCyF",
+  "platform:config",
+  "platform:iac"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Compliance: Authentification multifacteur obligatoire sur les comptes à privilèges",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--96c6e618-daf1-5051-885f-33b4b5233007": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--624d806d-b28d-5330-b86c-4f967789bdc4": {
+   "name": "Start",
+   "on_completion": "workflow-step--decf01b2-b066-566b-8da8-18e5423a6fba",
+   "type": "start"
+  },
+  "workflow-step--05b7973d-c9ce-5017-a834-9e83cc31d1c0": {
+   "description": "Search for the same non-compliance across other resources of the same type in the IaC and the cloud estate: a misconfiguration is rarely isolated.",
+   "name": "3. Blast radius (scope)",
+   "on_completion": "workflow-step--0b958709-f3d3-5f2c-9303-c7f73cf5633e",
+   "type": "workflow-step"
+  },
+  "workflow-step--0b958709-f3d3-5f2c-9303-c7f73cf5633e": {
+   "description": "⚠️ No automatic action. Fix the configuration at the source in the infrastructure code (Terraform / CloudFormation / Kubernetes manifest / ARM) per the control, then re-evaluate with the policy engine (OPA) after the fix. Human review required.",
+   "name": "4. IaC remediation (informational, HITL)",
+   "on_completion": "end--96c6e618-daf1-5051-885f-33b4b5233007",
+   "type": "workflow-step"
+  },
+  "workflow-step--a8bf1e83-209f-5941-a6f0-f4ae0eb861ee": {
+   "description": "  - Required directly by: ReCyF\n",
+   "name": "2. Compliance frameworks impacted",
+   "on_completion": "workflow-step--05b7973d-c9ce-5017-a834-9e83cc31d1c0",
+   "type": "workflow-step"
+  },
+  "workflow-step--decf01b2-b066-566b-8da8-18e5423a6fba": {
+   "description": "Control: **Authentification multifacteur obligatoire sur les comptes à privilèges** (category: compliance).\nPlatform(s) / resource(s): config, iac. Severity: **medium**.\nVerify the infrastructure resource genuinely violates the control and that it is not a documented, accepted exception.",
+   "name": "1. Confirm the non-compliance",
+   "on_completion": "workflow-step--a8bf1e83-209f-5941-a6f0-f4ae0eb861ee",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--624d806d-b28d-5330-b86c-4f967789bdc4",
+ "x_threatclaw": {
+  "attack_techniques": [],
+  "cross_engine": {},
+  "cwe": "",
+  "frameworks": [
+   "ReCyF"
+  ],
+  "frameworks_derived": [],
+  "platforms": [
+   "config",
+   "iac"
+  ],
+  "severity": "medium",
+  "source_kind": "policy",
+  "source_rule_id": "mfa_privileged_accounts",
+  "title": "Authentification multifacteur obligatoire sur les comptes à privilèges"
+ }
+}

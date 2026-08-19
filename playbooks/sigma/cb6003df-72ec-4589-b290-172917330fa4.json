@@ -1,0 +1,75 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--b51dde29-e18c-56dd-9854-d961bc231d8d",
+ "labels": [
+  "threatclaw",
+  "Persistence",
+  "T1546.002",
+  "logsource:registry_set"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--724e828f-510b-564a-925f-354337ed539f": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--567d1c8d-f7aa-5815-93bb-b70c0e6bfcb1": {
+   "name": "Start",
+   "on_completion": "workflow-step--6e749205-e494-54b7-9799-ff74d1b495a2",
+   "type": "start"
+  },
+  "workflow-step--6e749205-e494-54b7-9799-ff74d1b495a2": {
+   "description": "Detects the per-user Control Panel Desktop SCRNSAVE.EXE value being pointed at an executable\nin a user-writable location or a script host. Windows launches the configured screensaver\nunder the logged-on user after the idle timeout, giving low-noise persistence; legitimate\nscreensavers are signed .scr binaries in System32.\n\nThe rule matched on logsource `registry_set`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **TargetObject** contains: `/Control Panel/Desktop/SCRNSAVE.EXE`\n  - **Details** contains: `/AppData/`, `/ProgramData/`, `/Temp/`, `/Users/Public/` …\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--79024226-6542-517e-8382-7fd791953c07",
+   "type": "workflow-step"
+  },
+  "workflow-step--76e1a127-ef93-57fa-8793-ad414101c00b": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://attack.mitre.org/techniques/T1546/002/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--724e828f-510b-564a-925f-354337ed539f",
+   "type": "workflow-step"
+  },
+  "workflow-step--79024226-6542-517e-8382-7fd791953c07": {
+   "description": "Investigation queries (read-only):\n  - Which process wrote the registry key (correlate process_creation, same host/time)\n  - Is the value pushed by GPO to other endpoints? (fleet scope)",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--dd559892-11cd-5a58-8b42-c3bceabf51c9",
+   "type": "workflow-step"
+  },
+  "workflow-step--cfae68ff-b9f8-5cbb-8136-56208d609bb7": {
+   "description": "Known benign causes for this rule:\n  - Third-party screensaver packages that install a .scr into a per-user path; allowlist the specific signed vendor file.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--76e1a127-ef93-57fa-8793-ad414101c00b",
+   "type": "workflow-step"
+  },
+  "workflow-step--dd559892-11cd-5a58-8b42-c3bceabf51c9": {
+   "description": "Relevant defensive analysis techniques (MITRE D3FEND), to apply where the telemetry is available:\n  - Dynamic Analysis\n  - Emulated File Analysis",
+   "name": "3. Analyze (D3FEND countermeasures)",
+   "on_completion": "workflow-step--cfae68ff-b9f8-5cbb-8136-56208d609bb7",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--567d1c8d-f7aa-5815-93bb-b70c0e6bfcb1",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "persistence",
+   "privilege-escalation"
+  ],
+  "attack_techniques": [
+   "T1546.002"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 2,
+  "logsource": "registry_set",
+  "source_rule_id": "cb6003df-72ec-4589-b290-172917330fa4",
+  "source_rule_title": "Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path"
+ }
+}

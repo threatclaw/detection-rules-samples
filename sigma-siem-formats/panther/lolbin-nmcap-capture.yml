@@ -1,0 +1,48 @@
+// Network Monitor nmcap Traffic Capture
+// sigma-id: fd7f2163-a0e6-4c6c-acb2-ffef78d8ccac
+// backend: panther  mapping: panther-sysmon
+
+AnalysisType: rule
+Description: 'Detects Microsoft Network Monitor''s nmcap.exe launched to capture network
+  traffic. A rare binary on endpoints; attackers use it for on-host packet capture
+  / credential sniffing. Authored from public Microsoft documentation.
+
+
+
+  Status: experimental
+
+
+  Author: ThreatClaw
+
+  False Positives: Legitimate network troubleshooting by IT staff; rare enough to
+  review.'
+Detection:
+- All:
+  - Condition: Equals
+    KeyPath: Channel
+    Value: Microsoft-Windows-Sysmon/Operational
+  - Condition: Equals
+    KeyPath: EventID
+    Value: 1
+  - Condition: EndsWith
+    KeyPath: Image
+    Value: /nmcap.exe
+  - Condition: Contains
+    KeyPath: CommandLine
+    Value: /capture
+DisplayName: Network Monitor nmcap Traffic Capture
+Enabled: true
+LogTypes:
+- Windows.EventLogs
+Reference: https://learn.microsoft.com/en-us/archive/blogs/msindiasupp/how-to-setup-and-collect-network-capture-using-network-monitor-tool
+Reports:
+  MITRE ATT&CK:
+  - TA0006:T1040
+  - TA0007:T1040
+Severity: Medium
+Tags:
+- Sigma
+- credential_access
+- discovery
+- t1040
+

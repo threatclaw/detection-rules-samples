@@ -1,0 +1,73 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Triage playbook for YARA rule \"TC_C2_Sliver_Implant_Go\". File-centric (hash, origin, execution, scope). Deterministic, no AI.",
+ "id": "playbook--e47a205a-3928-5556-b646-291dd4e340bd",
+ "labels": [
+  "threatclaw",
+  "yara",
+  "Malware"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "File triage: TC_C2_Sliver_Implant_Go",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--3dfebe54-45b5-5d1c-869c-a764549cf704": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--feac0ea1-f640-5b85-b371-3411afc4b825": {
+   "name": "Start",
+   "on_completion": "workflow-step--7cfe2c28-9448-5a38-a32f-41b379d89404",
+   "type": "start"
+  },
+  "workflow-step--7cfe2c28-9448-5a38-a32f-41b379d89404": {
+   "description": "Sliver C2 implant (BishopFox) — open-source Cobalt Strike alternative. Detects the Go implant by its package path, robust across OS/arch and stripping.\n\nType: **Malware**.\nRetrieve the file that matched: full path, SHA256 hash, size, creation date. The hash is the anchor for everything that follows.",
+   "name": "1. Confirm the detection",
+   "on_completion": "workflow-step--f3f5a820-2dfd-5e28-9d64-0191216c8c22",
+   "type": "workflow-step"
+  },
+  "workflow-step--8adbcb19-47b2-5a5a-a68e-979fd1347a7c": {
+   "description": "  - Search for the SAME hash across other hosts (the IOC feed and the hash are the pivots)\n  - Search for the same file name / family if the hash varies (polymorphic)\n  - A single host, or a campaign?",
+   "name": "4. Establish scope (fleet)",
+   "on_completion": "workflow-step--ac2584a0-b619-5051-8886-982f7e0499f1",
+   "type": "workflow-step"
+  },
+  "workflow-step--ac2584a0-b619-5051-8886-982f7e0499f1": {
+   "description": "⚠️ No automatic action.\nContain the file; determine whether it ran before deciding on scope.\nFile containment (quarantine), forensic collection of the host if execution is confirmed, then eradication — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--3dfebe54-45b5-5d1c-869c-a764549cf704",
+   "type": "workflow-step"
+  },
+  "workflow-step--ef37d1ae-7ca0-580f-bf4b-4e2594e42e0b": {
+   "description": "  - Search for the hash/path in process_creation and image_load\n  - If executed: reconstruct the chain (child processes, network connections, registry keys, persistence)\n  - If never executed: the threat is likely contained to the file",
+   "name": "3. Was it executed?",
+   "on_completion": "workflow-step--8adbcb19-47b2-5a5a-a68e-979fd1347a7c",
+   "type": "workflow-step"
+  },
+  "workflow-step--f3f5a820-2dfd-5e28-9d64-0191216c8c22": {
+   "description": "  - Which process wrote the file? (correlate file_event / Sysmon 11)\n  - Provenance: download (browser/proxy), email attachment, USB drive, network share?\n  - Is the file signed? by whom? valid certificate?",
+   "name": "2. Trace the file's origin",
+   "on_completion": "workflow-step--ef37d1ae-7ca0-580f-bf4b-4e2594e42e0b",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--feac0ea1-f640-5b85-b371-3411afc4b825",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1071",
+   "T1573",
+   "T1105"
+  ],
+  "cross_engine": {},
+  "malware_family": "",
+  "source_kind": "yara",
+  "source_rule_id": "TC_C2_Sliver_Implant_Go",
+  "yara_class": "Malware",
+  "yara_tags": []
+ }
+}

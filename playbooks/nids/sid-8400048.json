@@ -1,0 +1,75 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for NIDS Suricata rule sid 8400048 \"ThreatClaw - domaine imitant bnpparibas (TLS SNI)\". Network-centric (flow, endpoints, reputation, scope). Deterministic, no AI.",
+ "id": "playbook--b488c4f3-d7d7-5825-ba4a-7c4251336904",
+ "labels": [
+  "threatclaw",
+  "nids",
+  "sid:8400048",
+  "classtype:social-engineering"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Network investigation: ThreatClaw - domaine imitant bnpparibas (TLS SNI)",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--f1aa22da-af5c-5c85-8abb-221190cf5f3c": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--0e7f6c93-8a80-5a7d-ac5b-5121272cb8c8": {
+   "name": "Start",
+   "on_completion": "workflow-step--b1017f5b-b395-5357-b117-db73047f0592",
+   "type": "start"
+  },
+  "workflow-step--0989289a-d82e-5bcf-a5a6-4656ed1f8b58": {
+   "description": "  - Other hosts triggering the same sid (8400048)\n  - Other hosts contacting the same destination",
+   "name": "5. Fleet scope",
+   "on_completion": "workflow-step--16629ee9-5484-5710-8781-19429add9eb6",
+   "type": "workflow-step"
+  },
+  "workflow-step--16629ee9-5484-5710-8781-19429add9eb6": {
+   "description": "⚠️ No automatic action. Blocking the flow at the firewall / network-quarantining the host, to be decided by a human once the threat is confirmed.",
+   "name": "6. Response (informational, HITL)",
+   "on_completion": "end--f1aa22da-af5c-5c85-8abb-221190cf5f3c",
+   "type": "workflow-step"
+  },
+  "workflow-step--5618f1f4-ddb4-5c7b-bbcb-587422278f68": {
+   "description": "  - Source IP and destination IP of the session\n  - Internal (HOME_NET) vs external: which one initiates the connection?\n  - Resolve the names and map the affected internal asset",
+   "name": "2. Identify both endpoints",
+   "on_completion": "workflow-step--fc5614c1-1c95-5437-aa6a-5d3aae29d0b0",
+   "type": "workflow-step"
+  },
+  "workflow-step--9c23507d-98cf-5d42-941b-6946ebe9269e": {
+   "description": "  - Extract the full pcap of the session (both directions)\n  - Correlate with host telemetry on both endpoints (process, connection, user) to find what generated the traffic",
+   "name": "4. Capture and pivot on the flow",
+   "on_completion": "workflow-step--0989289a-d82e-5bcf-a5a6-4656ed1f8b58",
+   "type": "workflow-step"
+  },
+  "workflow-step--b1017f5b-b395-5357-b117-db73047f0592": {
+   "description": "Signature: **ThreatClaw - domaine imitant bnpparibas (TLS SNI)**\nClass: social-engineering.\nRe-read the matched content and the triggering packet; confirm the traffic genuinely matches the signature and not a legitimate use.\nFlow direction: `established,to_server` (indicates the session initiator).",
+   "name": "1. Confirm the network alert",
+   "on_completion": "workflow-step--5618f1f4-ddb4-5c7b-bbcb-587422278f68",
+   "type": "workflow-step"
+  },
+  "workflow-step--fc5614c1-1c95-5437-aa6a-5d3aae29d0b0": {
+   "description": "  - Reputation of the remote IP/domain (IOC feed, VirusTotal, WHOIS)\n  - Recently registered domain (NRD)?",
+   "name": "3. Reputation of the external endpoint",
+   "on_completion": "workflow-step--9c23507d-98cf-5d42-941b-6946ebe9269e",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--0e7f6c93-8a80-5a7d-ac5b-5121272cb8c8",
+ "x_threatclaw": {
+  "attack_techniques": [],
+  "classtype": "social-engineering",
+  "cross_engine": {},
+  "nids_sid": "8400048",
+  "source_kind": "nids",
+  "source_rule_id": "sid:8400048"
+ }
+}

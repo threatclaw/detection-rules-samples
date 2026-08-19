@@ -1,0 +1,81 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"AlwaysInstallElevated Installer Policy Enabled\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--8817378c-9fb6-59af-ab2e-c1ea9cc875ca",
+ "labels": [
+  "threatclaw",
+  "Privilege escalation",
+  "T1548.002",
+  "logsource:registry_set"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: AlwaysInstallElevated Installer Policy Enabled",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--1edb780f-d1b8-551c-a8c8-6919a2739f88": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--d974d1e0-852d-5409-8dbc-7080259ee499": {
+   "name": "Start",
+   "on_completion": "workflow-step--2985f9ee-9963-5548-b18a-879746b2d3d9",
+   "type": "start"
+  },
+  "workflow-step--0f4163a8-2270-522f-9be4-b48160490f8b": {
+   "description": "Known benign causes for this rule:\n  - Very rare legitimate deployment tooling may enable this; enabling it is discouraged and warrants review regardless.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--ca921ebc-36e5-598f-b54c-955e2732ee2c",
+   "type": "workflow-step"
+  },
+  "workflow-step--2985f9ee-9963-5548-b18a-879746b2d3d9": {
+   "description": "Detects the AlwaysInstallElevated installer policy value being set to 1 under Software/Policies/Microsoft/Windows/Installer. When enabled in both HKLM and HKCU, any user can run a crafted MSI as SYSTEM, a classic misconfiguration privilege-escalation path.\n\nThe rule matched on logsource `registry_set`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **TargetObject** contains: `/Software/Policies/Microsoft/Windows/Installer/A`\n  - **Details** contains: `0x00000001`\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--b6a24065-3c50-50dd-b7c6-2d28dcb12b67",
+   "type": "workflow-step"
+  },
+  "workflow-step--37bc5d13-d318-5d72-9c69-6bc1cca02d99": {
+   "description": "Relevant defensive analysis techniques (MITRE D3FEND), to apply where the telemetry is available:\n  - Process Spawn Analysis",
+   "name": "3. Analyze (D3FEND countermeasures)",
+   "on_completion": "workflow-step--0f4163a8-2270-522f-9be4-b48160490f8b",
+   "type": "workflow-step"
+  },
+  "workflow-step--b6a24065-3c50-50dd-b7c6-2d28dcb12b67": {
+   "description": "Investigation queries (read-only):\n  - Which process wrote the registry key (correlate process_creation, same host/time)\n  - Is the value pushed by GPO to other endpoints? (fleet scope)",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--37bc5d13-d318-5d72-9c69-6bc1cca02d99",
+   "type": "workflow-step"
+  },
+  "workflow-step--c5990e31-161d-5a0a-9223-9e5c2e96616c": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://attack.mitre.org/techniques/T1548/002/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--1edb780f-d1b8-551c-a8c8-6919a2739f88",
+   "type": "workflow-step"
+  },
+  "workflow-step--ca921ebc-36e5-598f-b54c-955e2732ee2c": {
+   "description": "⚠️ No automatic action. D3FEND countermeasures for a human to evaluate before any containment/hardening action:\n  - Executable Allowlisting\n  - Executable Denylisting\n  - Hardware-based Process Isolation",
+   "name": "6. Response: remediation leads (informational, HITL)",
+   "on_completion": "workflow-step--c5990e31-161d-5a0a-9223-9e5c2e96616c",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--d974d1e0-852d-5409-8dbc-7080259ee499",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "privilege-escalation",
+   "defense-evasion"
+  ],
+  "attack_techniques": [
+   "T1548.002"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 4,
+  "logsource": "registry_set",
+  "source_rule_id": "6ca55813-2912-49fa-a521-bd8432c7a23d",
+  "source_rule_title": "AlwaysInstallElevated Installer Policy Enabled"
+ }
+}

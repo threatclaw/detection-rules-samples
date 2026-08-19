@@ -1,0 +1,5 @@
+// Pcalua/Forfiles Indirect Command Execution
+// sigma-id: 18b26423-08df-41b0-b8a8-c8b6bff86883
+// backend: splunk  mapping: splunk-cim
+
+Image IN ("*/pcalua.exe", "*/forfiles.exe") CommandLine="* -a *" OR (CommandLine="*/c*" CommandLine="*cmd*")

@@ -1,0 +1,18 @@
+{
+ "artifacts": [
+  {
+   "name": "ThreatClaw.Yara.TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0",
+   "attack_techniques": [
+    "T1068"
+   ],
+   "tier": ""
+  },
+  {
+   "name": "ThreatClaw.Yara.TC_MalDriver_prokiller64_10f36793",
+   "attack_techniques": [
+    "T1068"
+   ],
+   "tier": ""
+  }
+ ]
+}

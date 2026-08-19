@@ -1,0 +1,6 @@
+// Windows Defender Disabled or Tamper Protection Turned Off
+// sigma-id: ec11eac6-eaaf-4762-831a-f8f6bb3cde8d
+// backend: sentinel  mapping: defender-xdr
+
+DeviceProcessEvents
+| where (ProcessCommandLine contains "DisableRealtimeMonitoring" or ProcessCommandLine contains "DisableBehaviorMonitoring" or ProcessCommandLine contains "DisableIOAVProtection" or ProcessCommandLine contains "DisableScriptScanning" or ProcessCommandLine contains "DisableBlockAtFirstSeen" or ProcessCommandLine contains "DisableIntrusionPreventionSystem" or ProcessCommandLine contains "DisableAntiSpyware" or ProcessCommandLine contains "-RemoveDefinitions" or ProcessCommandLine contains "TamperProtection" or ProcessCommandLine contains "stop WinDefend" or ProcessCommandLine contains "stop WdNisSvc" or ProcessCommandLine contains "stop Sense" or ProcessCommandLine contains "stop SecurityHealthService" or ProcessCommandLine contains "delete WinDefend" or ProcessCommandLine contains "config WinDefend") and (not((ProcessCommandLine contains "DisableRealtimeMonitoring $false" or ProcessCommandLine contains "DisableRealtimeMonitoring 0" or ProcessCommandLine contains "DisableBehaviorMonitoring $false")))

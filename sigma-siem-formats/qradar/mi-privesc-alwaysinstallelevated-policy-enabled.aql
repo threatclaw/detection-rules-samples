@@ -1,0 +1,5 @@
+// AlwaysInstallElevated Installer Policy Enabled
+// sigma-id: 6ca55813-2912-49fa-a521-bd8432c7a23d
+// backend: qradar  mapping: payload
+
+SELECT * FROM events WHERE devicetype=12 AND (LOWER("Process Name") LIKE '%/software/policies/microsoft/windows/installer/alwaysinstallelevated' OR LOWER("Target Process Name") LIKE '%/software/policies/microsoft/windows/installer/alwaysinstallelevated' OR LOWER("Object Name") LIKE '%/software/policies/microsoft/windows/installer/alwaysinstallelevated') AND LOWER(UTF8(payload)) LIKE '%0x00000001%'

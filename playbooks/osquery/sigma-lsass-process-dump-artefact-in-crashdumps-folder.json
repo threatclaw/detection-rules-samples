@@ -1,0 +1,60 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Lightweight playbook for osquery query \"Lsass process dump artefact in crashdumps folder\": run the collection, triage the results, corroborate cross-engine. Deterministic, no AI.",
+ "id": "playbook--40f84d84-fcbf-54ca-826a-c2322c3f1abb",
+ "labels": [
+  "threatclaw",
+  "osquery",
+  "platform:windows",
+  "T1003",
+  "T1003.001"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "osquery triage: Lsass process dump artefact in crashdumps folder",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--9475bf5e-9b8f-53cb-ab30-8f189c4c4850": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--059de8ba-fae5-5501-bf90-f9fedac70b1a": {
+   "name": "Start",
+   "on_completion": "workflow-step--a528240a-d91d-540d-ac0e-49a9608f5e4b",
+   "type": "start"
+  },
+  "workflow-step--a528240a-d91d-540d-ac0e-49a9608f5e4b": {
+   "description": "Detects the presence of an LSASS dump file in the \"CrashDumps\" folder. This could be a sign of LSASS credential dumping. Techniques such as the LSASS Shtinkering have been seen abusing the Windows Err\n\nosquery query (read-only) — platform(s): windows, tables: file. This query IS the collection step:\n\n    SELECT * FROM file WHERE path LIKE 'C:\\Windows\\System32\\config\\systemprofile\\AppData\\Local\\CrashDumps\\%' ESCAPE '\\' AND path LIKE '%lsass.exe.%' ESCAPE '\\' AND path LIKE '%.dmp' ESCAPE '\\';",
+   "name": "1. Run the investigation query",
+   "on_completion": "workflow-step--ff0762be-02dc-55e1-bfa3-69c134cb7a5c",
+   "type": "workflow-step"
+  },
+  "workflow-step--ff0762be-02dc-55e1-bfa3-69c134cb7a5c": {
+   "description": "For each returned row:\n  - Identify the host, the process/account and the timestamp\n  - Determine whether the behavior is legitimate (baseline) or suspicious\n  - ATT&CK context (tactic): Credential Access",
+   "name": "2. Triage the results",
+   "on_completion": "end--9475bf5e-9b8f-53cb-ab30-8f189c4c4850",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--059de8ba-fae5-5501-bf90-f9fedac70b1a",
+ "x_threatclaw": {
+  "attack_tactics": [],
+  "attack_techniques": [
+   "T1003",
+   "T1003.001"
+  ],
+  "cross_engine": {},
+  "platforms": [
+   "windows"
+  ],
+  "source_kind": "osquery",
+  "source_rule_id": "sigma-lsass-process-dump-artefact-in-crashdumps-folder",
+  "tables": [
+   "file"
+  ]
+ }
+}

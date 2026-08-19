@@ -1,0 +1,81 @@
+// Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+// sigma-id: bb646fa9-5689-4d39-8497-5354b0959d40
+// backend: panther  mapping: panther-sysmon
+
+AnalysisType: rule
+Description: 'Detects the az or aws command-line tools enumerating cloud identities,
+  roles and resources
+
+  from a Windows endpoint (az account/ad user/role assignment list, aws sts get-caller-identity,
+
+  aws iam list-users/roles). Post-compromise Cloud Service Discovery (ATT&CK T1526)
+  via a stolen
+
+  workstation''s CLI session is an early step toward cloud pivot and privilege escalation.
+
+
+
+  Status: experimental
+
+
+  Author: ThreatClaw
+
+  False Positives: DevOps engineers inventorying cloud resources from a managed admin
+  workstation; scope by user or host.'
+Detection:
+- All:
+  - Condition: Equals
+    KeyPath: Channel
+    Value: Microsoft-Windows-Sysmon/Operational
+  - Condition: Equals
+    KeyPath: EventID
+    Value: 1
+  - Any:
+    - Condition: EndsWith
+      KeyPath: Image
+      Value: /az.cmd
+    - Condition: EndsWith
+      KeyPath: Image
+      Value: /az.exe
+    - Condition: EndsWith
+      KeyPath: Image
+      Value: /aws.exe
+  - Any:
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: account list
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: ad user list
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: ad group list
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: role assignment list
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: sts get-caller-identity
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: iam list-users
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: iam list-roles
+    - Condition: Contains
+      KeyPath: CommandLine
+      Value: ec2 describe-instances
+DisplayName: Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+Enabled: true
+LogTypes:
+- Windows.EventLogs
+Reference: https://attack.mitre.org/techniques/T1526/
+Reports:
+  MITRE ATT&CK:
+  - TA0007:T1526
+Severity: Medium
+Tags:
+- Sigma
+- discovery
+- t1526
+

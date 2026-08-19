@@ -1,0 +1,69 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Network Monitor nmcap Traffic Capture\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--7405f20b-8095-5938-a3a6-607e478594ce",
+ "labels": [
+  "threatclaw",
+  "Credential access",
+  "T1040",
+  "logsource:process_creation"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Network Monitor nmcap Traffic Capture",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--6c273738-aa97-56bf-a7e1-9f2a888294b1": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--8c4e6d92-f4d6-581d-8c55-ef6df3e30ee1": {
+   "name": "Start",
+   "on_completion": "workflow-step--aa65aaca-0720-556f-9292-74d834d3e422",
+   "type": "start"
+  },
+  "workflow-step--64bf6442-7b92-5dcb-b811-63ae27a4dedc": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://learn.microsoft.com/en-us/archive/blogs/msindiasupp/how-to-setup-and-collect-network-capture-using-network-monitor-tool\n  - https://attack.mitre.org/techniques/T1040/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--6c273738-aa97-56bf-a7e1-9f2a888294b1",
+   "type": "workflow-step"
+  },
+  "workflow-step--6af27068-840a-537c-971a-e20c1f6d853c": {
+   "description": "Known benign causes for this rule:\n  - Legitimate network troubleshooting by IT staff; rare enough to review.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--64bf6442-7b92-5dcb-b811-63ae27a4dedc",
+   "type": "workflow-step"
+  },
+  "workflow-step--aa65aaca-0720-556f-9292-74d834d3e422": {
+   "description": "Detects Microsoft Network Monitor's nmcap.exe launched to capture network traffic. A rare binary on endpoints; attackers use it for on-host packet capture / credential sniffing. Authored from public Microsoft documentation.\n\nThe rule matched on logsource `process_creation`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **CommandLine** contains: `/capture`\n  - **Image** contains: `/nmcap.exe`\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--b0e4d2b4-4fca-54ed-aee0-5fd74ae3af07",
+   "type": "workflow-step"
+  },
+  "workflow-step--b0e4d2b4-4fca-54ed-aee0-5fd74ae3af07": {
+   "description": "Investigation queries (read-only):\n  - Parent of the triggering process (full execution chain)\n  - Other processes spawned by the same parent within 10 minutes\n  - Is the binary signed? unusual path (%TEMP%, %APPDATA%, user directory)?",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--6af27068-840a-537c-971a-e20c1f6d853c",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--8c4e6d92-f4d6-581d-8c55-ef6df3e30ee1",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "credential-access",
+   "discovery"
+  ],
+  "attack_techniques": [
+   "T1040"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 0,
+  "logsource": "process_creation",
+  "source_rule_id": "fd7f2163-a0e6-4c6c-acb2-ffef78d8ccac",
+  "source_rule_title": "Network Monitor nmcap Traffic Capture"
+ }
+}

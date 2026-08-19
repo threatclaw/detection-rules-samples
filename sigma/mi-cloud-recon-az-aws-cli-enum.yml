@@ -1,0 +1,43 @@
+title: Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+id: bb646fa9-5689-4d39-8497-5354b0959d40
+status: experimental
+description: 'Detects the az or aws command-line tools enumerating cloud identities, roles and resources
+
+  from a Windows endpoint (az account/ad user/role assignment list, aws sts get-caller-identity,
+
+  aws iam list-users/roles). Post-compromise Cloud Service Discovery (ATT&CK T1526) via a stolen
+
+  workstation''s CLI session is an early step toward cloud pivot and privilege escalation.
+
+  '
+references:
+- https://attack.mitre.org/techniques/T1526/
+author: ThreatClaw
+date: 2026-07-02
+tags:
+- attack.discovery
+- attack.t1526
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+    - /az.cmd
+    - /az.exe
+    - /aws.exe
+  sel_cmd:
+    CommandLine|contains:
+    - account list
+    - ad user list
+    - ad group list
+    - role assignment list
+    - sts get-caller-identity
+    - iam list-users
+    - iam list-roles
+    - ec2 describe-instances
+  condition: selection_img and sel_cmd
+falsepositives:
+- DevOps engineers inventorying cloud resources from a managed admin workstation; scope by user or host.
+level: medium
+disposition: monitor

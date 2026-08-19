@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Network Recon Tool in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--2c0945b2-c9f1-520c-ab32-32fe1e75dd93",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:low",
+  "kind:runtime",
+  "T1046",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Network Recon Tool in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--85fed236-8a24-58a2-ab95-49fbf9c18246": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--e00be730-98c6-598c-93f7-87ac6d8daf8f": {
+   "name": "Start",
+   "on_completion": "workflow-step--3b7a0c84-7289-5968-a297-52d97c2cc2a6",
+   "type": "start"
+  },
+  "workflow-step--3b7a0c84-7289-5968-a297-52d97c2cc2a6": {
+   "description": "Severity: **low**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--673660b6-a5eb-53af-bdee-a5ee452ad99e",
+   "type": "workflow-step"
+  },
+  "workflow-step--673660b6-a5eb-53af-bdee-a5ee452ad99e": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--d7c3ccf0-d010-57d7-bc4d-b913fe59d70a",
+   "type": "workflow-step"
+  },
+  "workflow-step--c9202d80-dcb4-52ff-8993-832cadaa6346": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--85fed236-8a24-58a2-ab95-49fbf9c18246",
+   "type": "workflow-step"
+  },
+  "workflow-step--d6268acf-ccc6-5292-a81c-6fdb04b78435": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--c9202d80-dcb4-52ff-8993-832cadaa6346",
+   "type": "workflow-step"
+  },
+  "workflow-step--d7c3ccf0-d010-57d7-bc4d-b913fe59d70a": {
+   "description": "ATT&CK technique(s): T1046.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--d6268acf-ccc6-5292-a81c-6fdb04b78435",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--e00be730-98c6-598c-93f7-87ac6d8daf8f",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1046"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "low",
+  "source_kind": "falco",
+  "source_rule_id": "TC Network Recon Tool in Container"
+ }
+}

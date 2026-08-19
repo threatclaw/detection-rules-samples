@@ -1,0 +1,5 @@
+// Network Monitor nmcap Traffic Capture
+// sigma-id: fd7f2163-a0e6-4c6c-acb2-ffef78d8ccac
+// backend: elastic  mapping: ecs
+
+process.executable:*\/nmcap.exe AND process.command_line:*\/capture*

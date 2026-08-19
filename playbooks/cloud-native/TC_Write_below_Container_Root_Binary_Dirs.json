@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Write below Container Root Binary Dirs\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--018912f9-a412-5335-b5b3-d18a2f890264",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:medium",
+  "kind:runtime",
+  "T1543",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Write below Container Root Binary Dirs",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--000d2d5b-a999-572a-aae5-850a26245329": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--be2f58cc-5212-5791-89ed-5da3461d82e4": {
+   "name": "Start",
+   "on_completion": "workflow-step--cfcf8c1e-40a6-5bbb-922a-a8be3051634d",
+   "type": "start"
+  },
+  "workflow-step--3d99a8cd-5c74-58b8-9132-cd049d148567": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--f876021b-c42f-5039-989e-b98f5fc1c2df",
+   "type": "workflow-step"
+  },
+  "workflow-step--cfcf8c1e-40a6-5bbb-922a-a8be3051634d": {
+   "description": "Severity: **medium**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--d8939c22-2913-58dc-b267-28cf6ff2aee8",
+   "type": "workflow-step"
+  },
+  "workflow-step--d438683c-4f4d-5b53-bec0-cb12a636f2cb": {
+   "description": "ATT&CK technique(s): T1543.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--3d99a8cd-5c74-58b8-9132-cd049d148567",
+   "type": "workflow-step"
+  },
+  "workflow-step--d8939c22-2913-58dc-b267-28cf6ff2aee8": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--d438683c-4f4d-5b53-bec0-cb12a636f2cb",
+   "type": "workflow-step"
+  },
+  "workflow-step--f876021b-c42f-5039-989e-b98f5fc1c2df": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--000d2d5b-a999-572a-aae5-850a26245329",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--be2f58cc-5212-5791-89ed-5da3461d82e4",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1543"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "medium",
+  "source_kind": "falco",
+  "source_rule_id": "TC Write below Container Root Binary Dirs"
+ }
+}

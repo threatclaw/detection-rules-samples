@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Interactive Shell Spawned in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--3c699164-3999-5f95-b69b-4ea42e0f5969",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:low",
+  "kind:runtime",
+  "T1059.004",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Interactive Shell Spawned in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--35a30eb9-96c9-5703-84f7-5b9ff493d511": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--361989c5-1c1b-5964-aeaa-be0a838be4ab": {
+   "name": "Start",
+   "on_completion": "workflow-step--d66d0d20-014c-5ead-9124-5165e4e88c98",
+   "type": "start"
+  },
+  "workflow-step--20ca1019-c321-5550-9c31-3d434a7dbfaf": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--a3f60c37-f5cc-5a86-9492-e082921af882",
+   "type": "workflow-step"
+  },
+  "workflow-step--79f8fe51-536e-5a8a-8bd7-abf5c27aa628": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--ce5d5631-2d16-5c77-b5e1-c26847594cc2",
+   "type": "workflow-step"
+  },
+  "workflow-step--a3f60c37-f5cc-5a86-9492-e082921af882": {
+   "description": "ATT&CK technique(s): T1059.004.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--79f8fe51-536e-5a8a-8bd7-abf5c27aa628",
+   "type": "workflow-step"
+  },
+  "workflow-step--ce5d5631-2d16-5c77-b5e1-c26847594cc2": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--35a30eb9-96c9-5703-84f7-5b9ff493d511",
+   "type": "workflow-step"
+  },
+  "workflow-step--d66d0d20-014c-5ead-9124-5165e4e88c98": {
+   "description": "Severity: **low**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--20ca1019-c321-5550-9c31-3d434a7dbfaf",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--361989c5-1c1b-5964-aeaa-be0a838be4ab",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1059.004"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "low",
+  "source_kind": "falco",
+  "source_rule_id": "TC Interactive Shell Spawned in Container"
+ }
+}

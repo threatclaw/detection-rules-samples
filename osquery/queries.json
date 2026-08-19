@@ -1,0 +1,44 @@
+{
+ "queries": [
+  {
+   "id": "sigma-access-of-sudoers-file-content",
+   "name": "Access of sudoers file content",
+   "query": "SELECT * FROM process_events WHERE (path LIKE '%/cat' ESCAPE '\\' OR path LIKE '%/ed' ESCAPE '\\' OR path LIKE '%/egrep' ESCAPE '\\' OR path LIKE '%/emacs' ESCAPE '\\' OR path LIKE '%/fgrep' ESCAPE '\\' OR path LIKE '%/grep' ESCAPE '\\' OR path LIKE '%/head' ESCAPE '\\' OR path LIKE '%/less' ESCAPE '\\' OR path LIKE '%/more' ESCAPE '\\' OR path LIKE '%/nano' ESCAPE '\\' OR path LIKE '%/tail' ESCAPE '\\') AND cmdline LIKE '% /etc/sudoers%' ESCAPE '\\';",
+   "tables": [
+    "process_events"
+   ],
+   "platform": [
+    "linux"
+   ],
+   "attack_tactic_names": [
+    "Reconnaissance"
+   ],
+   "attack_tactics": [],
+   "attack_techniques": [
+    "T1592",
+    "T1592.004"
+   ],
+   "description": "Detects the execution of a text-based file access or inspection utilities to read the content of /etc/sudoers in order to potentially list all users that have sudo rights."
+  },
+  {
+   "id": "sigma-lsass-process-dump-artefact-in-crashdumps-folder",
+   "name": "Lsass process dump artefact in crashdumps folder",
+   "query": "SELECT * FROM file WHERE path LIKE 'C:\\Windows\\System32\\config\\systemprofile\\AppData\\Local\\CrashDumps\\%' ESCAPE '\\' AND path LIKE '%lsass.exe.%' ESCAPE '\\' AND path LIKE '%.dmp' ESCAPE '\\';",
+   "tables": [
+    "file"
+   ],
+   "platform": [
+    "windows"
+   ],
+   "attack_tactic_names": [
+    "Credential Access"
+   ],
+   "attack_tactics": [],
+   "attack_techniques": [
+    "T1003",
+    "T1003.001"
+   ],
+   "description": "Detects the presence of an LSASS dump file in the \"CrashDumps\" folder. This could be a sign of LSASS credential dumping. Techniques such as the LSASS Shtinkering have been seen abusing the Windows Err"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+name: ThreatClaw.Yara.TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0
+author: ThreatClaw
+description: |
+  Malicious driver 0x3040_blacklotus_beta_driver.sys (LOLDrivers)
+  ATT&CK: T1068. License: Proprietary — (c) CyberConsulting.fr — EULA. Source YARA rule: TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0.
+type: CLIENT
+parameters:
+  - name: PathGlob
+    description: Files to scan with the embedded YARA rule.
+    default: "C:/Users/**/*.{exe,dll,ps1,bat,vbs,js}"
+  - name: YaraRule
+    type: yara
+    default: |
+      import "pe"
+      
+      
+      
+      rule TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0 {
+         meta:
+            description = "Malicious driver 0x3040_blacklotus_beta_driver.sys (LOLDrivers)"
+            author = "ThreatClaw"
+            driver = "0x3040_blacklotus_beta_driver.sys"
+            category = "malicious"
+            mitre_attack = "T1068"
+            reference2 = "https://www.loldrivers.io/ (id 8750b245-af35-4bc6-9af3-dc858f9db64f)"
+            reference = "https://github.com/Neo23x0/yarGen"
+            date = "2026-07-15"
+            hash1 = "f8236fc01d4efaa48f032e301be2ebba4036b2cd945982a29046eca03944d2ae"
+         strings:
+            $s1 = "higurashi_kernel.sys"  fullword ascii
+      
+            $op0 = { 48 83 c4 28 c3 cc cc cc 48 83 ec 28 41 8b 00 4c }
+            $op1 = { 0f 31 48 c1 e2 20 48 0b c2 c3 cc cc 4d 85 c0 74 }
+            $op2 = { 33 db 45 8b f0 4c 8b ea 48 89 5d f0 4c 8b f9 48 }
+         condition:
+            uint16(0) == 0x5a4d and filesize < 200KB and
+            ( pe.exports("restore") or ( all of them and all of ($op*) ) )
+      }
+sources:
+  - query: |
+      LET files = SELECT OSPath, Name, Size, Mtime
+        FROM glob(globs=PathGlob, nosymlink='True')
+      SELECT * FROM foreach(row=files,
+        query={ SELECT OSPath, Rule, Meta, String FROM yara(rules=YaraRule, files=OSPath) })

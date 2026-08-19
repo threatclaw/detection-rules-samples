@@ -1,0 +1,75 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Known Vulnerable (BYOVD) Driver Loaded By Hash\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--33481a94-4030-5aaa-9fd9-1eb1d77fed1c",
+ "labels": [
+  "threatclaw",
+  "Privilege escalation",
+  "T1068",
+  "logsource:driver_load"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Known Vulnerable (BYOVD) Driver Loaded By Hash",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--47ac810b-38d3-5348-826d-917946f7446a": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--fb00d2b4-1f7e-5c9b-b226-8f2954a3b91a": {
+   "name": "Start",
+   "on_completion": "workflow-step--ee54a246-a28c-50cc-b42c-c6e454e299e4",
+   "type": "start"
+  },
+  "workflow-step--505bad94-6078-5b08-97ae-efa0bb8b4926": {
+   "description": "Investigation queries (read-only):\n  - Loaded driver: signed? revoked? present in LOLDrivers?\n  - Driver hash; correlate with the in-house drivers pack",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--7f46c136-8a79-59bf-a652-cdf16d355d93",
+   "type": "workflow-step"
+  },
+  "workflow-step--54ef903f-ee18-5a5c-b227-df1d5b75b0eb": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://attack.mitre.org/techniques/T1068/\n  - https://loldrivers.io/",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--47ac810b-38d3-5348-826d-917946f7446a",
+   "type": "workflow-step"
+  },
+  "workflow-step--7f46c136-8a79-59bf-a652-cdf16d355d93": {
+   "description": "Relevant defensive analysis techniques (MITRE D3FEND), to apply where the telemetry is available:\n  - Memory Boundary Tracking\n  - Shadow Stack Comparisons",
+   "name": "3. Analyze (D3FEND countermeasures)",
+   "on_completion": "workflow-step--904e173a-6fc2-55eb-a73e-a92ab717a49e",
+   "type": "workflow-step"
+  },
+  "workflow-step--904e173a-6fc2-55eb-a73e-a92ab717a49e": {
+   "description": "Known benign causes for this rule:\n  - None expected — an exact hash match to a known-vulnerable driver is malicious by definition; revisit only if a vendor re-ships an old vulnerable build under a patched program.",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--54ef903f-ee18-5a5c-b227-df1d5b75b0eb",
+   "type": "workflow-step"
+  },
+  "workflow-step--ee54a246-a28c-50cc-b42c-c6e454e299e4": {
+   "description": "Detects the load of a driver whose SHA256 matches a known-vulnerable (BYOVD) sample from the LOLDrivers corpus, regardless of filename — catches renamed/random-named drops that a filename rule misses. Exact-hash match, near-zero false positive. Forged deterministically.\n\nThe rule matched on logsource `driver_load`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **Hashes** contains: `SHA256=000547560fea0dd4b477eb28bf781ea67bf83c748`, `SHA256=003e61358878c7e49e18420ee0b4a37b51880be40`, `SHA256=0040153302b88bee27eb4f1eca6855039e1a05737`, `SHA256=0052aa88e42055a2eed5ddd17c3499c692360155e` …\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--505bad94-6078-5b08-97ae-efa0bb8b4926",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--fb00d2b4-1f7e-5c9b-b226-8f2954a3b91a",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "privilege-escalation",
+   "defense-evasion"
+  ],
+  "attack_techniques": [
+   "T1068"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 2,
+  "logsource": "driver_load",
+  "source_rule_id": "c8a1f0d2-21ef-4e0b-8d44-1b2c3d4e5f60",
+  "source_rule_title": "Known Vulnerable (BYOVD) Driver Loaded By Hash"
+ }
+}

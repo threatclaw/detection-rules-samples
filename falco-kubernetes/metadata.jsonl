@@ -1,0 +1,14 @@
+{"name": "TC Cryptominer Executed in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1496"], "technique_names": {}, "severity": "critical", "platforms": ["linux", "container"]}
+{"name": "TC Container Escape Tool Executed", "kind": "runtime", "engine": "falco", "techniques": ["T1611"], "technique_names": {}, "severity": "critical", "platforms": ["linux", "container"]}
+{"name": "TC Sensitive File Read in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1552.001"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Package Manager Run in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1195"], "technique_names": {}, "severity": "low", "platforms": ["linux", "container"]}
+{"name": "TC Interactive Shell Spawned in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1059.004"], "technique_names": {}, "severity": "low", "platforms": ["linux", "container"]}
+{"name": "TC Netcat Listener or Reverse Shell in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1059"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Write below Container Root Binary Dirs", "kind": "runtime", "engine": "falco", "techniques": ["T1543"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Container Admin Command in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1609"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Kernel Module Operation in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1547.006"], "technique_names": {}, "severity": "critical", "platforms": ["linux", "container"]}
+{"name": "TC Write to Persistence Path in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1543"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Setuid Bit Set via chmod in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1548.001"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Filesystem Mount in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1611"], "technique_names": {}, "severity": "medium", "platforms": ["linux", "container"]}
+{"name": "TC Shell Startup File Modified in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1546.004"], "technique_names": {}, "severity": "low", "platforms": ["linux", "container"]}
+{"name": "TC Network Recon Tool in Container", "kind": "runtime", "engine": "falco", "techniques": ["T1046"], "technique_names": {}, "severity": "low", "platforms": ["linux", "container"]}

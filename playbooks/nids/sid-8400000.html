@@ -1,0 +1,62 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Network investigation: ThreatClaw - domaine imitant microsoft (TLS SNI)</title><style>
+:root{
+  --ink:#17171f;--body:#3a3a48;--mut:#70707f;--line:#e7e7ef;--faint:#f4f4f8;
+  --paper:#fff;--code:#f1f1f6;--codebd:#e0e0ea;--accent:#c0243a;
+  --hitl:#8a6a12;--hitlbg:#faf6ea;--hitlbd:#ece1c4;
+}
+@media(prefers-color-scheme:dark){:root{
+  --ink:#eceef5;--body:#c5c7d4;--mut:#8b8ea2;--line:#282833;--faint:#191922;
+  --paper:#111117;--code:#1b1b25;--codebd:#2c2c3a;--accent:#ff6274;
+  --hitl:#e2c063;--hitlbg:#1e1a0e;--hitlbd:#39321d;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--body);background:var(--paper);margin:0;padding:3.25rem 1.25rem 3.5rem;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:.55rem;font-size:.72rem;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--mut);margin:0 0 1.15rem}
+.brand .mk{width:.62rem;height:.62rem;border-radius:2px;background:var(--accent);flex:none}
+h1{font-size:1.62rem;line-height:1.24;font-weight:700;color:var(--ink);
+  letter-spacing:-.015em;margin:0 0 .85rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .55rem;align-items:center;font-size:.82rem;
+  color:var(--mut);margin:0 0 2.4rem;padding-bottom:1.5rem;border-bottom:1px solid var(--line)}
+.chip{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.75rem;background:var(--code);
+  border:1px solid var(--codebd);border-radius:5px;padding:.12rem .45rem;color:var(--body)}
+.chip.eng{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+li.step{position:relative;padding:0 0 1.9rem 3rem;counter-increment:s}
+li.step::before{content:counter(s);position:absolute;left:0;top:-.2rem;width:2rem;height:2rem;
+  border-radius:50%;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);
+  font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}
+li.step:not(:last-child)::after{content:"";position:absolute;left:1rem;top:2.05rem;bottom:-.15rem;
+  width:1.5px;background:var(--line)}
+li.step h2{font-size:1.04rem;font-weight:650;color:var(--ink);margin:.2rem 0 .55rem;line-height:1.32}
+.body{white-space:normal}
+.body p{margin:.35rem 0;white-space:pre-wrap}
+.body ul{margin:.45rem 0 0;padding-left:1.1rem}
+.body li{margin:.32rem 0;padding-left:.15rem}
+li.step.hitl .body{background:var(--hitlbg);border:1px solid var(--hitlbd);border-radius:9px;
+  padding:.75rem .95rem;margin-top:.2rem}
+li.step.hitl h2{color:var(--hitl)}
+li.step.hitl h2::after{content:"human decision";font-family:ui-monospace,monospace;font-weight:600;
+  font-size:.64rem;letter-spacing:.04em;text-transform:uppercase;color:var(--hitl);
+  border:1px solid var(--hitlbd);border-radius:4px;padding:.08rem .38rem;margin-left:.55rem;vertical-align:middle}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.85em;background:var(--code);
+  border:1px solid var(--codebd);border-radius:4px;padding:.05rem .32rem;color:var(--ink)}
+footer{max-width:720px;margin:2.6rem auto 0;padding-top:1.35rem;border-top:1px solid var(--line);
+  font-size:.77rem;color:var(--mut);line-height:1.6}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+@media print{
+  body{padding:0 1.5rem;color:#111;background:#fff;font-size:11.5pt}
+  .brand{color:#555}h1{color:#000}
+  li.step::before{background:#fff;border-color:#999;color:#000}
+  li.step:not(:last-child)::after{background:#ccc}
+  li.step.hitl .body{background:#fafafa;border-color:#ccc}
+  li.step{break-inside:avoid}footer{color:#555}
+}
+</style></head><body><div class=wrap><div class=brand><span class=mk></span>ThreatClaw · Investigation Playbook</div><h1>Network investigation: ThreatClaw - domaine imitant microsoft (TLS SNI)</h1><div class=meta><span class='chip eng'>NIDS Suricata</span>Rule <span class=chip>sid:8400000</span></div><ol class=steps><li class='step'><h2>Confirm the network alert</h2><div class=body><p>Signature: **ThreatClaw - domaine imitant microsoft (TLS SNI)**
+Class: social-engineering.
+Re-read the matched content and the triggering packet; confirm the traffic genuinely matches the signature and not a legitimate use.
+Flow direction: `established,to_server` (indicates the session initiator).</p></div></li><li class='step'><h2>Identify both endpoints</h2><div class=body><ul><li>Source IP and destination IP of the session</li><li>Internal (HOME_NET) vs external: which one initiates the connection?</li><li>Resolve the names and map the affected internal asset</li></ul></div></li><li class='step'><h2>Reputation of the external endpoint</h2><div class=body><ul><li>Reputation of the remote IP/domain (IOC feed, VirusTotal, WHOIS)</li><li>Recently registered domain (NRD)?</li></ul></div></li><li class='step'><h2>Capture and pivot on the flow</h2><div class=body><ul><li>Extract the full pcap of the session (both directions)</li><li>Correlate with host telemetry on both endpoints (process, connection, user) to find what generated the traffic</li></ul></div></li><li class='step'><h2>Fleet scope</h2><div class=body><ul><li>Other hosts triggering the same sid (8400000)</li><li>Other hosts contacting the same destination</li></ul></div></li><li class='step hitl'><h2>Response (informational, HITL)</h2><div class=body><p>⚠️ No automatic action. Blocking the flow at the firewall / network-quarantining the host, to be decided by a human once the threat is confirmed.</p></div></li></ol><footer>Generated by ThreatClaw — deterministic, no AI. CACAO 2.0 format (OASIS). Engine: NIDS Suricata.</footer></div></body></html>

@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for falco rule \"TC Sensitive File Read in Container\" (container runtime). Cloud-native-centric (locate, scope, HITL response). Deterministic, no AI.",
+ "id": "playbook--c47b83ad-61a4-5bd1-99f1-f318ee829a0a",
+ "labels": [
+  "threatclaw",
+  "cloud-native",
+  "falco",
+  "severity:medium",
+  "kind:runtime",
+  "T1552.001",
+  "platform:linux",
+  "platform:container"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Runtime investigation: TC Sensitive File Read in Container",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--16e4b60e-6747-5983-b154-eaa7a2792799": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--2114be0a-3670-5d81-b691-f240e830e96c": {
+   "name": "Start",
+   "on_completion": "workflow-step--4c72ba33-0d1c-5571-9052-39f81803db01",
+   "type": "start"
+  },
+  "workflow-step--4c72ba33-0d1c-5571-9052-39f81803db01": {
+   "description": "Severity: **medium**. Verify the event genuinely matches the described behavior and not a known legitimate operation.",
+   "name": "1. Confirm the runtime event",
+   "on_completion": "workflow-step--6fce252f-76bb-5627-a4ef-6f1fe78fbfc9",
+   "type": "workflow-step"
+  },
+  "workflow-step--6fce252f-76bb-5627-a4ef-6f1fe78fbfc9": {
+   "description": "  - Container / pod / image involved (container.id, k8s.pod.name, container.image)\n  - Host node and triggering process (proc.name, proc.cmdline)\n  - Is the container still running? capture its state before it disappears",
+   "name": "2. Locate the workload",
+   "on_completion": "workflow-step--ddbcdc91-f885-5267-869f-d4d6c03105e0",
+   "type": "workflow-step"
+  },
+  "workflow-step--799fdcc5-b403-5255-b200-ccea7aa536b8": {
+   "description": "  - Same rule / same image triggered on other pods or nodes\n  - Cross-check the orchestrator (deployment, namespace) to bound the blast radius",
+   "name": "4. Scope",
+   "on_completion": "workflow-step--b8c43254-1b8d-5425-8ed5-83c842cb0837",
+   "type": "workflow-step"
+  },
+  "workflow-step--b8c43254-1b8d-5425-8ed5-83c842cb0837": {
+   "description": "⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.",
+   "name": "5. Response (informational, HITL)",
+   "on_completion": "end--16e4b60e-6747-5983-b154-eaa7a2792799",
+   "type": "workflow-step"
+  },
+  "workflow-step--ddbcdc91-f885-5267-869f-d4d6c03105e0": {
+   "description": "ATT&CK technique(s): T1552.001.\nDepending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.",
+   "name": "3. Qualify the threat",
+   "on_completion": "workflow-step--799fdcc5-b403-5255-b200-ccea7aa536b8",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--2114be0a-3670-5d81-b691-f240e830e96c",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1552.001"
+  ],
+  "cross_engine": {},
+  "engine": "falco",
+  "kind": "runtime",
+  "platforms": [
+   "linux",
+   "container"
+  ],
+  "severity": "medium",
+  "source_kind": "falco",
+  "source_rule_id": "TC Sensitive File Read in Container"
+ }
+}

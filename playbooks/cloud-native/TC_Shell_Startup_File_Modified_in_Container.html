@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Runtime investigation: TC Shell Startup File Modified in Container</title><style>
+:root{
+  --ink:#17171f;--body:#3a3a48;--mut:#70707f;--line:#e7e7ef;--faint:#f4f4f8;
+  --paper:#fff;--code:#f1f1f6;--codebd:#e0e0ea;--accent:#c0243a;
+  --hitl:#8a6a12;--hitlbg:#faf6ea;--hitlbd:#ece1c4;
+}
+@media(prefers-color-scheme:dark){:root{
+  --ink:#eceef5;--body:#c5c7d4;--mut:#8b8ea2;--line:#282833;--faint:#191922;
+  --paper:#111117;--code:#1b1b25;--codebd:#2c2c3a;--accent:#ff6274;
+  --hitl:#e2c063;--hitlbg:#1e1a0e;--hitlbd:#39321d;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--body);background:var(--paper);margin:0;padding:3.25rem 1.25rem 3.5rem;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:.55rem;font-size:.72rem;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--mut);margin:0 0 1.15rem}
+.brand .mk{width:.62rem;height:.62rem;border-radius:2px;background:var(--accent);flex:none}
+h1{font-size:1.62rem;line-height:1.24;font-weight:700;color:var(--ink);
+  letter-spacing:-.015em;margin:0 0 .85rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .55rem;align-items:center;font-size:.82rem;
+  color:var(--mut);margin:0 0 2.4rem;padding-bottom:1.5rem;border-bottom:1px solid var(--line)}
+.chip{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.75rem;background:var(--code);
+  border:1px solid var(--codebd);border-radius:5px;padding:.12rem .45rem;color:var(--body)}
+.chip.eng{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+li.step{position:relative;padding:0 0 1.9rem 3rem;counter-increment:s}
+li.step::before{content:counter(s);position:absolute;left:0;top:-.2rem;width:2rem;height:2rem;
+  border-radius:50%;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);
+  font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center}
+li.step:not(:last-child)::after{content:"";position:absolute;left:1rem;top:2.05rem;bottom:-.15rem;
+  width:1.5px;background:var(--line)}
+li.step h2{font-size:1.04rem;font-weight:650;color:var(--ink);margin:.2rem 0 .55rem;line-height:1.32}
+.body{white-space:normal}
+.body p{margin:.35rem 0;white-space:pre-wrap}
+.body ul{margin:.45rem 0 0;padding-left:1.1rem}
+.body li{margin:.32rem 0;padding-left:.15rem}
+li.step.hitl .body{background:var(--hitlbg);border:1px solid var(--hitlbd);border-radius:9px;
+  padding:.75rem .95rem;margin-top:.2rem}
+li.step.hitl h2{color:var(--hitl)}
+li.step.hitl h2::after{content:"human decision";font-family:ui-monospace,monospace;font-weight:600;
+  font-size:.64rem;letter-spacing:.04em;text-transform:uppercase;color:var(--hitl);
+  border:1px solid var(--hitlbd);border-radius:4px;padding:.08rem .38rem;margin-left:.55rem;vertical-align:middle}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.85em;background:var(--code);
+  border:1px solid var(--codebd);border-radius:4px;padding:.05rem .32rem;color:var(--ink)}
+footer{max-width:720px;margin:2.6rem auto 0;padding-top:1.35rem;border-top:1px solid var(--line);
+  font-size:.77rem;color:var(--mut);line-height:1.6}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+@media print{
+  body{padding:0 1.5rem;color:#111;background:#fff;font-size:11.5pt}
+  .brand{color:#555}h1{color:#000}
+  li.step::before{background:#fff;border-color:#999;color:#000}
+  li.step:not(:last-child)::after{background:#ccc}
+  li.step.hitl .body{background:#fafafa;border-color:#ccc}
+  li.step{break-inside:avoid}footer{color:#555}
+}
+</style></head><body><div class=wrap><div class=brand><span class=mk></span>ThreatClaw · Investigation Playbook</div><h1>Runtime investigation: TC Shell Startup File Modified in Container</h1><div class=meta><span class='chip eng'>Falco</span>Rule <span class=chip>TC Shell Startup File Modified in Container</span><span class=chip>T1546.004</span></div><ol class=steps><li class='step'><h2>Confirm the runtime event</h2><div class=body><p>Severity: **low**. Verify the event genuinely matches the described behavior and not a known legitimate operation.</p></div></li><li class='step'><h2>Locate the workload</h2><div class=body><ul><li>Container / pod / image involved (container.id, k8s.pod.name, container.image)</li><li>Host node and triggering process (proc.name, proc.cmdline)</li><li>Is the container still running? capture its state before it disappears</li></ul></div></li><li class='step'><h2>Qualify the threat</h2><div class=body><p>ATT&amp;CK technique(s): T1546.004.
+Depending on the technique: container escape, privilege escalation, persistence or credential access? Look for the matching indicators in the event.</p></div></li><li class='step'><h2>Scope</h2><div class=body><ul><li>Same rule / same image triggered on other pods or nodes</li><li>Cross-check the orchestrator (deployment, namespace) to bound the blast radius</li></ul></div></li><li class='step hitl'><h2>Response (informational, HITL)</h2><div class=body><p>⚠️ No automatic action. Network isolation of the pod, recreation from a clean image, rotation of exposed secrets — to be decided by a human.</p></div></li></ol><footer>Generated by ThreatClaw — deterministic, no AI. CACAO 2.0 format (OASIS). Engine: Falco.</footer></div></body></html>

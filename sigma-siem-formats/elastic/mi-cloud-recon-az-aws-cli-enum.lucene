@@ -1,0 +1,5 @@
+// Azure and AWS CLI Cloud Environment Recon from Windows Endpoint
+// sigma-id: bb646fa9-5689-4d39-8497-5354b0959d40
+// backend: elastic  mapping: ecs
+
+(process.executable:(*\/az.cmd OR *\/az.exe OR *\/aws.exe)) AND (process.command_line:(*account\ list* OR *ad\ user\ list* OR *ad\ group\ list* OR *role\ assignment\ list* OR *sts\ get\-caller\-identity* OR *iam\ list\-users* OR *iam\ list\-roles* OR *ec2\ describe\-instances*))

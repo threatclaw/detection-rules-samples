@@ -1,0 +1,6 @@
+// Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+// sigma-id: cb6003df-72ec-4589-b290-172917330fa4
+// backend: sentinel  mapping: defender-xdr
+
+DeviceRegistryEvents
+| where RegistryKey endswith "/Control Panel/Desktop/SCRNSAVE.EXE" and (RegistryValueData contains "/AppData/" or RegistryValueData contains "/ProgramData/" or RegistryValueData contains "/Temp/" or RegistryValueData contains "/Users/Public/" or RegistryValueData contains "/Users/" or RegistryValueData contains "/Downloads/" or RegistryValueData contains "powershell" or RegistryValueData contains "cmd.exe" or RegistryValueData contains ".bat" or RegistryValueData contains ".js" or RegistryValueData contains ".vbs")

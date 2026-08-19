@@ -1,0 +1,75 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook for NIDS Suricata rule sid 8400001 \"ThreatClaw - domaine imitant microsoft (requete DNS)\". Network-centric (flow, endpoints, reputation, scope). Deterministic, no AI.",
+ "id": "playbook--cf60037d-3ac2-5d32-b6ec-357c90541bd9",
+ "labels": [
+  "threatclaw",
+  "nids",
+  "sid:8400001",
+  "classtype:social-engineering"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Network investigation: ThreatClaw - domaine imitant microsoft (requete DNS)",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--3c11bf75-d9eb-5500-9528-1bbfdee97db9": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--399f426c-7ff7-5fd7-97e7-b22ecf32aeb5": {
+   "name": "Start",
+   "on_completion": "workflow-step--c29215cf-c84d-5d8d-9d6e-20ee37c10626",
+   "type": "start"
+  },
+  "workflow-step--204a28b1-08f1-558a-90d6-39b3a0eb273f": {
+   "description": "  - Extract the full pcap of the session (both directions)\n  - Correlate with host telemetry on both endpoints (process, connection, user) to find what generated the traffic",
+   "name": "4. Capture and pivot on the flow",
+   "on_completion": "workflow-step--a776ea70-302c-5d05-90d2-8a78aa9670f4",
+   "type": "workflow-step"
+  },
+  "workflow-step--6b449055-5c8b-596b-844a-322cd0be72b1": {
+   "description": "⚠️ No automatic action. Blocking the flow at the firewall / network-quarantining the host, to be decided by a human once the threat is confirmed.",
+   "name": "6. Response (informational, HITL)",
+   "on_completion": "end--3c11bf75-d9eb-5500-9528-1bbfdee97db9",
+   "type": "workflow-step"
+  },
+  "workflow-step--7410b5b9-20c8-5ccb-88dc-b26fae07b9b0": {
+   "description": "  - Source IP and destination IP of the session\n  - Internal (HOME_NET) vs external: which one initiates the connection?\n  - Resolve the names and map the affected internal asset",
+   "name": "2. Identify both endpoints",
+   "on_completion": "workflow-step--93de722e-33d1-528f-94b6-d08ad161f56f",
+   "type": "workflow-step"
+  },
+  "workflow-step--93de722e-33d1-528f-94b6-d08ad161f56f": {
+   "description": "  - Reputation of the remote IP/domain (IOC feed, VirusTotal, WHOIS)\n  - Recently registered domain (NRD)?",
+   "name": "3. Reputation of the external endpoint",
+   "on_completion": "workflow-step--204a28b1-08f1-558a-90d6-39b3a0eb273f",
+   "type": "workflow-step"
+  },
+  "workflow-step--a776ea70-302c-5d05-90d2-8a78aa9670f4": {
+   "description": "  - Other hosts triggering the same sid (8400001)\n  - Other hosts contacting the same destination",
+   "name": "5. Fleet scope",
+   "on_completion": "workflow-step--6b449055-5c8b-596b-844a-322cd0be72b1",
+   "type": "workflow-step"
+  },
+  "workflow-step--c29215cf-c84d-5d8d-9d6e-20ee37c10626": {
+   "description": "Signature: **ThreatClaw - domaine imitant microsoft (requete DNS)**\nClass: social-engineering.\nRe-read the matched content and the triggering packet; confirm the traffic genuinely matches the signature and not a legitimate use.",
+   "name": "1. Confirm the network alert",
+   "on_completion": "workflow-step--7410b5b9-20c8-5ccb-88dc-b26fae07b9b0",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--399f426c-7ff7-5fd7-97e7-b22ecf32aeb5",
+ "x_threatclaw": {
+  "attack_techniques": [],
+  "classtype": "social-engineering",
+  "cross_engine": {},
+  "nids_sid": "8400001",
+  "source_kind": "nids",
+  "source_rule_id": "sid:8400001"
+ }
+}

@@ -1,0 +1,5 @@
+// Windows Defender Disabled or Tamper Protection Turned Off
+// sigma-id: ec11eac6-eaaf-4762-831a-f8f6bb3cde8d
+// backend: elastic  mapping: ecs
+
+(process.command_line:(*DisableRealtimeMonitoring* OR *DisableBehaviorMonitoring* OR *DisableIOAVProtection* OR *DisableScriptScanning* OR *DisableBlockAtFirstSeen* OR *DisableIntrusionPreventionSystem* OR *DisableAntiSpyware* OR *\-RemoveDefinitions* OR *TamperProtection* OR *stop\ WinDefend* OR *stop\ WdNisSvc* OR *stop\ Sense* OR *stop\ SecurityHealthService* OR *delete\ WinDefend* OR *config\ WinDefend*)) AND (NOT (process.command_line:(*DisableRealtimeMonitoring\ $false* OR *DisableRealtimeMonitoring\ 0* OR *DisableBehaviorMonitoring\ $false*)))

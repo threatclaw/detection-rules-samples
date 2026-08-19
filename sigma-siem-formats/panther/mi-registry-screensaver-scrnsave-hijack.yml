@@ -1,0 +1,84 @@
+// Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+// sigma-id: cb6003df-72ec-4589-b290-172917330fa4
+// backend: panther  mapping: panther-sysmon
+
+AnalysisType: rule
+Description: 'Detects the per-user Control Panel Desktop SCRNSAVE.EXE value being
+  pointed at an executable
+
+  in a user-writable location or a script host. Windows launches the configured screensaver
+
+  under the logged-on user after the idle timeout, giving low-noise persistence; legitimate
+
+  screensavers are signed .scr binaries in System32.
+
+
+
+  Status: experimental
+
+
+  Author: ThreatClaw
+
+  False Positives: Third-party screensaver packages that install a .scr into a per-user
+  path; allowlist the specific signed vendor file.'
+Detection:
+- All:
+  - Condition: Equals
+    KeyPath: Channel
+    Value: Microsoft-Windows-Sysmon/Operational
+  - Condition: Equals
+    KeyPath: EventID
+    Value: 13
+  - Condition: EndsWith
+    KeyPath: TargetObject
+    Value: /Control Panel/Desktop/SCRNSAVE.EXE
+  - Any:
+    - Condition: Contains
+      KeyPath: Details
+      Value: /AppData/
+    - Condition: Contains
+      KeyPath: Details
+      Value: /ProgramData/
+    - Condition: Contains
+      KeyPath: Details
+      Value: /Temp/
+    - Condition: Contains
+      KeyPath: Details
+      Value: /Users/Public/
+    - Condition: Contains
+      KeyPath: Details
+      Value: /Users/
+    - Condition: Contains
+      KeyPath: Details
+      Value: /Downloads/
+    - Condition: Contains
+      KeyPath: Details
+      Value: powershell
+    - Condition: Contains
+      KeyPath: Details
+      Value: cmd.exe
+    - Condition: Contains
+      KeyPath: Details
+      Value: .bat
+    - Condition: Contains
+      KeyPath: Details
+      Value: .js
+    - Condition: Contains
+      KeyPath: Details
+      Value: .vbs
+DisplayName: Screensaver Hijack via SCRNSAVE.EXE to Suspicious Path
+Enabled: true
+LogTypes:
+- Windows.EventLogs
+Reference: https://attack.mitre.org/techniques/T1546/002/
+Reports:
+  MITRE ATT&CK:
+  - TA0003:T1546.002
+  - TA0004:T1546.002
+Severity: High
+Tags:
+- Sigma
+- persistence
+- privilege_escalation
+- t1546.002
+

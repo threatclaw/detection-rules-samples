@@ -1,0 +1,51 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Lightweight playbook for Velociraptor artifact \"ThreatClaw.Yara.TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0\": deploy the collection, triage the matches, corroborate cross-engine. Deterministic, no AI.",
+ "id": "playbook--b726fc78-c89f-5351-9b5a-2763e9183468",
+ "labels": [
+  "threatclaw",
+  "velociraptor",
+  "T1068"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "DFIR collection: ThreatClaw.Yara.TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--06000e05-123d-5193-a822-d3f13a24cc83": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--1ffa6830-dbb2-5d13-83de-59a05be87ef1": {
+   "name": "Start",
+   "on_completion": "workflow-step--87bfd452-e644-5990-a4f8-38cecd4c1c07",
+   "type": "start"
+  },
+  "workflow-step--2b18391d-d427-5587-ac3f-9bba07c0e2b8": {
+   "description": "For each file surfaced by the artifact:\n  - SHA256 hash, full path, creation date\n  - Process that wrote it; was it executed afterwards?\n  - Pivot to the EDR and the host's process logs",
+   "name": "2. Triage the matches",
+   "on_completion": "end--06000e05-123d-5193-a822-d3f13a24cc83",
+   "type": "workflow-step"
+  },
+  "workflow-step--87bfd452-e644-5990-a4f8-38cecd4c1c07": {
+   "description": "Velociraptor artifact \"ThreatClaw.Yara.TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0\" (CLIENT type): it walks the host's file system and scans it with an embedded YARA rule. Run it on the affected host(s) — this is the DFIR collection step, self-contained (no external rule to deploy).",
+   "name": "1. Deploy the collection artifact",
+   "on_completion": "workflow-step--2b18391d-d427-5587-ac3f-9bba07c0e2b8",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--1ffa6830-dbb2-5d13-83de-59a05be87ef1",
+ "x_threatclaw": {
+  "attack_techniques": [
+   "T1068"
+  ],
+  "cross_engine": {},
+  "source_kind": "velociraptor",
+  "source_rule_id": "ThreatClaw.Yara.TC_MalDriver_0x3040_blacklotus_beta_driver_a42249a0",
+  "tier": ""
+ }
+}

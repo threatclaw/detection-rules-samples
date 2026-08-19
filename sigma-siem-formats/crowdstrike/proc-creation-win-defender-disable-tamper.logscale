@@ -1,0 +1,5 @@
+// Windows Defender Disabled or Tamper Protection Turned Off
+// sigma-id: ec11eac6-eaaf-4762-831a-f8f6bb3cde8d
+// backend: crowdstrike  mapping: crowdstrike-fdr
+
+event_platform=/^Win$/i event_simpleName=/^ProcessRollup2$/i or event_simpleName=/^SyntheticProcessRollup2$/i CommandLine=/DisableRealtimeMonitoring/i or CommandLine=/DisableBehaviorMonitoring/i or CommandLine=/DisableIOAVProtection/i or CommandLine=/DisableScriptScanning/i or CommandLine=/DisableBlockAtFirstSeen/i or CommandLine=/DisableIntrusionPreventionSystem/i or CommandLine=/DisableAntiSpyware/i or CommandLine=/-RemoveDefinitions/i or CommandLine=/TamperProtection/i or CommandLine=/stop WinDefend/i or CommandLine=/stop WdNisSvc/i or CommandLine=/stop Sense/i or CommandLine=/stop SecurityHealthService/i or CommandLine=/delete WinDefend/i or CommandLine=/config WinDefend/i not (CommandLine=/DisableRealtimeMonitoring \$false/i or CommandLine=/DisableRealtimeMonitoring 0/i or CommandLine=/DisableBehaviorMonitoring \$false/i)

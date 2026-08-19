@@ -1,0 +1,5 @@
+// AlwaysInstallElevated Installer Policy Enabled
+// sigma-id: 6ca55813-2912-49fa-a521-bd8432c7a23d
+// backend: crowdstrike  mapping: crowdstrike-fdr
+
+TargetObject=/\/Software\/Policies\/Microsoft\/Windows\/Installer\/AlwaysInstallElevated$/i Details=/0x00000001/i

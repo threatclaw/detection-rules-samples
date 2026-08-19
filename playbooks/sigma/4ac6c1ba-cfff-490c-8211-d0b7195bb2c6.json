@@ -1,0 +1,80 @@
+{
+ "created": "2026-08-06T00:00:00Z",
+ "created_by": "identity--bfc8b09e-7545-5f0e-9ace-7661e600ab62",
+ "description": "Investigation playbook generated for Sigma rule \"Browser Credential Database Staged in Temp or Archive\". Deterministic steps derived from the rule (ATT&CK, logsource, false positives, related rules) and the MITRE D3FEND framework. No step written by an AI.",
+ "id": "playbook--64368f99-a022-5f1b-b0d7-29ac4bec3e34",
+ "labels": [
+  "threatclaw",
+  "Collection",
+  "T1005",
+  "logsource:file_event"
+ ],
+ "modified": "2026-08-06T00:00:00Z",
+ "name": "Investigation: Browser Credential Database Staged in Temp or Archive",
+ "playbook_types": [
+  "investigation"
+ ],
+ "spec_version": "cacao-2.0",
+ "type": "playbook",
+ "workflow": {
+  "end--5ab25146-74f6-51a2-a9a7-af9763530ec1": {
+   "name": "End",
+   "type": "end"
+  },
+  "start--4a96af25-7051-5d0e-b902-880580b203a9": {
+   "name": "Start",
+   "on_completion": "workflow-step--84402a62-2d35-5f13-9a16-c734b9c35a3f",
+   "type": "start"
+  },
+  "workflow-step--229f32d6-c2f2-54c1-9c7f-4d004bf47b31": {
+   "description": "The rule's references — CTI context to qualify the incident:\n  - https://www.zscaler.com/blogs/security-research/i-stealc-you-tracking-rapid-changes-stealc",
+   "name": "7. Context (threat intelligence)",
+   "on_completion": "end--5ab25146-74f6-51a2-a9a7-af9763530ec1",
+   "type": "workflow-step"
+  },
+  "workflow-step--3e626375-4b3c-5df2-b427-8b5ab71d0d24": {
+   "description": "Relevant defensive analysis techniques (MITRE D3FEND), to apply where the telemetry is available:\n  - File Analysis\n  - File Integrity Monitoring",
+   "name": "3. Analyze (D3FEND countermeasures)",
+   "on_completion": "workflow-step--4e61fabe-c69d-5c15-a1c5-9ee295ce6629",
+   "type": "workflow-step"
+  },
+  "workflow-step--4e61fabe-c69d-5c15-a1c5-9ee295ce6629": {
+   "description": "Known benign causes for this rule:\n  - Backup software archiving user profiles into ProgramData or a zip",
+   "name": "4. Rule out false positives",
+   "on_completion": "workflow-step--5be36cc6-b697-54dd-b6c6-0a07463bf78d",
+   "type": "workflow-step"
+  },
+  "workflow-step--5be36cc6-b697-54dd-b6c6-0a07463bf78d": {
+   "description": "⚠️ No automatic action. D3FEND countermeasures for a human to evaluate before any containment/hardening action:\n  - Content Filtering\n  - Local File Permissions\n  - Restore File\n  - Remote File Access Mediation",
+   "name": "6. Response: remediation leads (informational, HITL)",
+   "on_completion": "workflow-step--229f32d6-c2f2-54c1-9c7f-4d004bf47b31",
+   "type": "workflow-step"
+  },
+  "workflow-step--84402a62-2d35-5f13-9a16-c734b9c35a3f": {
+   "description": "Detects a browser credential or cookie file (Login Data, Cookies, Web Data, Firefox logins.json or key4.db) being created inside a staging location such as Temp, Public, ProgramData or a compressed archive. Stealers copy these files out of the browser profile into a staging folder before exfiltration; browsers themselves never write these filenames to those locations.\n\nThe rule matched on logsource `file_event`. Verify the event genuinely matches the described behavior, and not a known legitimate case.\n\nThe rule matches on these fields — examine the exact value in the event:\n  - **TargetFilename** contains: `/Login Data`, `/Cookies`, `/Web Data`, `/logins.json` …\n",
+   "name": "1. Confirm the alert",
+   "on_completion": "workflow-step--f6296ad4-dae7-5a5f-b8f1-2036454942e3",
+   "type": "workflow-step"
+  },
+  "workflow-step--f6296ad4-dae7-5a5f-b8f1-2036454942e3": {
+   "description": "Investigation queries (read-only):\n  - Process that created/modified the file\n  - Was the file executed or loaded afterwards (image_load / process_creation)?",
+   "name": "2. Pivot: find the origin and context",
+   "on_completion": "workflow-step--3e626375-4b3c-5df2-b427-8b5ab71d0d24",
+   "type": "workflow-step"
+  }
+ },
+ "workflow_start": "start--4a96af25-7051-5d0e-b902-880580b203a9",
+ "x_threatclaw": {
+  "attack_tactics": [
+   "collection"
+  ],
+  "attack_techniques": [
+   "T1005"
+  ],
+  "cross_engine": {},
+  "d3fend_countermeasures": 6,
+  "logsource": "file_event",
+  "source_rule_id": "4ac6c1ba-cfff-490c-8211-d0b7195bb2c6",
+  "source_rule_title": "Browser Credential Database Staged in Temp or Archive"
+ }
+}
