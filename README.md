@@ -152,4 +152,4 @@ Cybermalveillance.gouv.fr.
 Found a rule that would misfire in your environment? Open an issue. That feedback is worth
 more to us than a download.
 
-Contact: contact@threatclaw.net
+Contact: contact@threatclaw.io
