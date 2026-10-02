@@ -145,7 +145,7 @@ The ThreatClaw engine itself is open source under AGPL v3:
 
 ## Who maintains this
 
-ThreatClaw is built by CYBERCONSULTING, a French security company, SIRET 934 828 849 00013.
+ThreatClaw is built by CYBERCONSULTING, a French security company, SIRET 989 162 870 00012.
 Yvann Lievre, ISO 27001 Lead Auditor, listed by the French government cybercrime programme
 Cybermalveillance.gouv.fr.
 
